@@ -413,7 +413,7 @@ details.rl summary{cursor:pointer;list-style:none;padding:.3rem .55rem;border-ra
 details.rl summary::-webkit-details-marker{display:none;}
 details.rl summary::before{content:"+";display:inline-block;width:1.1rem;color:var(--hc);font-weight:700;transition:transform 240ms var(--over);} details.rl[open] summary::before{content:"−";}
 @media (hover:hover) and (pointer:fine){details.rl summary:hover{background:rgba(255,255,255,.07);color:#fff;}}
-details.rl .rt{margin:.2rem .55rem .5rem 1.65rem;font-size:.88rem;line-height:1.5;color:var(--dim);animation:vsIn 260ms var(--out) both;}
+details.rl .rt{margin:.2rem .55rem .5rem 1.65rem;font-size:.88rem;line-height:1.5;color:var(--dim);white-space:pre-line;animation:vsIn 260ms var(--out) both;}
 .bthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.5rem;}
 .bth{all:unset;box-sizing:border-box;cursor:zoom-in;display:block;border-radius:8px;overflow:hidden;border:1px solid var(--rule);background:#0a0f0f;transition:transform 240ms var(--over),border-color 200ms var(--out),box-shadow 240ms var(--out);}
 .bth img{display:block;width:100%;height:auto;} @media (hover:hover) and (pointer:fine){.bth:hover{transform:scale(1.03);border-color:var(--hc);box-shadow:0 8px 20px rgba(0,0,0,.5);}}
@@ -742,9 +742,9 @@ const U=[
  ['Aucun jeton trouvé',null,'No token found'],['Pour',null,'For'],['Consulter sans rien appliquer',null,'Browse without applying anything'],['Aucun',null,'None'],
  ['J{n}',null,'P{n}'],['Stack Limit {s}',"Limite d'empilement {s}",'Stack Limit {s}'],['Stack : {s}','Empilement : {s}','Stack: {s}'],
  ['Pas de Stack Limit imprimé',"Pas de limite d'empilement imprimée",'No printed Stack Limit'],
- ['Survole ou touche un jeton pour lire son effet. Clic : l’ajouter au joueur choisi. Clic droit ou Maj+clic : en retirer un. Glisse-le sur un joueur pour le lui infliger.',null,'Hover or tap a token to read its effect. Click: add it to the chosen player. Right-click or Shift+click: remove one. Drag it onto a player to inflict it.'],
- ['Touche un jeton pour l’ajouter à {p}. Utilise − pour en retirer, ⓘ pour lire son effet.',null,'Tap a token to add it to {p}. Use − to remove one, ⓘ to read its effect.'],
- ['Choisis un joueur dans « Pour », puis touche un jeton pour le lui ajouter.',null,'Pick a player in “For”, then tap a token to add it.'],
+ ['Survole ou touche un jeton pour lire son effet. 1er clic : le sélectionner. Clic sur le jeton sélectionné : l’ajouter au joueur choisi. Clic droit ou Maj+clic : en retirer un. Glisse-le sur un joueur pour le lui infliger.',null,'Hover or tap a token to read its effect. First click: select it. Click the selected token: add it to the chosen player. Right-click or Shift+click: remove one. Drag it onto a player to inflict it.'],
+ ['Touche un jeton pour le sélectionner, touche-le encore pour l’ajouter à {p}. Utilise − pour en retirer, ⓘ pour lire son effet.',null,'Tap a token to select it, tap it again to add it to {p}. Use − to remove one, ⓘ to read its effect.'],
+ ['Choisis un joueur dans « Pour », puis touche un jeton pour le sélectionner et encore une fois pour le lui ajouter.',null,'Pick a player in “For”, then tap a token to select it and once more to add it.'],
  [' (Stack Limit atteinte)'," (limite d'empilement atteinte)",' (Stack Limit reached)'],['{p} : {c}',null,'{p}: {c}'],['Aucun joueur choisi',null,'No player chosen'],
  ['Fermer les détails',null,'Close details'],['Lire l’effet du jeton',null,'Read the token effect'],['Retirer un {n}',null,'Remove a {n}'],['Ajouter un {n}',null,'Add a {n}'],
  ['Source : {s}',null,'Source: {s}'],['Choisis un joueur dans « Pour » pour lui appliquer le jeton.',null,'Pick a player in “For” to apply the token.'],
@@ -865,7 +865,7 @@ function retr(root){
     IKA.forEach(a=>{ const k=e.getAttribute(a[0]); if(k==null) return; const v=T(k); if(a[1]) e.setAttribute(a[1],v); else if(e.textContent!==v) e.textContent=v; });
   });
 }
-const cpLbl=()=>LANG==='en'?'CP':'PC';
+const cpLbl=()=>LANG==='fr'?'PC':'CP'; /* PC seulement en français ; franglais et anglais : CP, comme sur le site */
 function cpRelabel(){
   $$('.cpi').forEach(sp=>{
     const lb=sp.querySelector('.lb'); if(lb) lb.textContent=cpLbl();
@@ -876,7 +876,7 @@ function cpRelabel(){
 function detached(){ return seatRefs.concat(teamRefs).filter(r=>r&&r.el&&!r.el.isConnected).map(r=>r.el); }
 function setLang(l){
   LANG=l==='fr'||l==='en'?l:'mix'; LS.set('dtvs.lang',LANG==='mix'?'':LANG);
-  document.documentElement.lang=loc(); document.documentElement.setAttribute('data-cpl',LANG==='en'?'x':'fr');
+  document.documentElement.lang=loc(); document.documentElement.setAttribute('data-cpl',LANG==='fr'?'fr':'x');
   applyData(); retr(); cpRelabel(); detached().forEach(el=>retr(el));
   $$('.lgbtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
   if(window.__relang) window.__relang();
@@ -954,7 +954,7 @@ function cpScan(root){
   while((n=w.nextNode())) L.push(n);
   L.forEach(cpText);
 }
-document.documentElement.setAttribute('data-cpl',LANG==='en'?'x':'fr'); document.documentElement.lang=loc();
+document.documentElement.setAttribute('data-cpl',LANG==='fr'?'fr':'x'); document.documentElement.lang=loc();
 new MutationObserver(ms=>{
   const seen=new Set();
   ms.forEach(r=>{ if(r.type==='characterData'){ seen.add(r.target); return; } r.addedNodes.forEach(n=>{ if(n.nodeType===1||n.nodeType===3) seen.add(n); }); });
@@ -1151,6 +1151,12 @@ const Act={
     else{ if(L.length>=n) return false; if(L.length>=PL_MAX){ toast(F('Maximum {n} jetons posés par type sur le board',{n:PL_MAX}),'warn'); return false; } L.push(at); }
     Store.set('p'+i+'.'+tid,plEnc(L)); return true;
   },
+  /* déplace un jeton d'un joueur à un autre (barre ou board) : d'abord chez la cible (limite vérifiée), puis retiré de la source */
+  moveTok(from,to,tid,pi,at){
+    if(from===to||!TK[tid]||G.tok(from,tid)<1) return false;
+    const r=Act.addTok(to,tid,1,at?{at:at}:{}); if(!r||!r.ok) return false;
+    Act.addTok(from,tid,-1,pi!=null?{pi:pi}:{}); return true;
+  },
   unplaceTok(i,tid,pi){
     const L=G.placed(i,tid); if(!L[pi]) return false; L.splice(pi,1);
     Store.set('p'+i+'.'+tid,plEnc(L)); return true;
@@ -1341,6 +1347,7 @@ function mkSeat(i){
       if(!tg) return; const o=tkPi(i,tk);
       if(tg.kind==='remove') Act.addTok(i,t,-1,o);
       else if(tg.kind==='seat'&&tg.seat===i&&tg.at) Act.placeTok(i,t,tg.at,o.pi);
+      else if(tg.kind==='seat'&&tg.seat!==i) Act.moveTok(i,tg.seat,t,o.pi,tg.at);
     }});
   });
 
@@ -1390,6 +1397,7 @@ function mkSeat(i){
         if(tg&&tg.kind==='remove') Act.addTok(i,t,-1,{pi:k});
         else if(tg&&tg.kind==='seat'&&tg.seat===i&&tg.at) Act.placeTok(i,t,tg.at,k);
         else if(tg&&tg.kind==='seat'&&tg.seat===i&&tg.zone) Act.unplaceTok(i,t,k);
+        else if(tg&&tg.kind==='seat'&&tg.seat!==i&&Act.moveTok(i,tg.seat,t,k,tg.at)) return;
         else paintBoardTokens(i);
       }});
   });
@@ -1990,7 +1998,7 @@ const Tray=(function(){
   }
   function showInfo(id,quiet){
     info.textContent='';
-    if(!id||!TK[id]){ info.classList.remove('open'); info.append(h('p',{class:'desc small help',text:'Survole ou touche un jeton pour lire son effet. Clic : l’ajouter au joueur choisi. Clic droit ou Maj+clic : en retirer un. Glisse-le sur un joueur pour le lui infliger.'}),h('p',{class:'desc small help-t',text:target>=0?F('Touche un jeton pour l’ajouter à {p}. Utilise − pour en retirer, ⓘ pour lire son effet.',{p:G.name(target)}):T('Choisis un joueur dans « Pour », puis touche un jeton pour le lui ajouter.')})); return; }
+    if(!id||!TK[id]){ info.classList.remove('open'); info.append(h('p',{class:'desc small help',text:'Survole ou touche un jeton pour lire son effet. 1er clic : le sélectionner. Clic sur le jeton sélectionné : l’ajouter au joueur choisi. Clic droit ou Maj+clic : en retirer un. Glisse-le sur un joueur pour le lui infliger.'}),h('p',{class:'desc small help-t',text:target>=0?F('Touche un jeton pour le sélectionner, touche-le encore pour l’ajouter à {p}. Utilise − pour en retirer, ⓘ pour lire son effet.',{p:G.name(target)}):T('Choisis un joueur dans « Pour », puis touche un jeton pour le sélectionner et encore une fois pour le lui ajouter.')})); return; }
     const t=TK[id], lim=target>=0?tokLimit(target,id):null;
     const sub=h('small',null,h('span',{class:'ty '+t.type,text:T(TYPE_LABEL[t.type]||t.type)}),' ',stackText(t)+(t.lim&&!/^Stack Limit/i.test(t.lim)?' · '+limTr(t.lim):''));
     const n0=target>=0?G.tok(target,id):0, cntTxt=target>=0?F('{p} : {c}',{p:G.name(target),c:n0+(lim!=null?'/'+lim:'')})+(lim!=null&&n0>=lim?T(' (Stack Limit atteinte)'):''):T('Aucun joueur choisi');
@@ -2018,19 +2026,24 @@ const Tray=(function(){
     if(target<0){ sel=id; refresh(); showInfo(id); if(window.matchMedia&&matchMedia('(pointer:coarse)').matches) toast(T('Choisis un joueur dans « Pour » pour lui appliquer le jeton.'),'warn'); return; }
     sel=id; const r=Act.addTok(target,id,delta); if(r.ok){ refresh(); } showInfo(id); if(compact()) requestAnimationFrame(reveal);
   }
+  /* 1er clic sur un jeton : le sélectionne seulement (détail dans le panneau) ; clic sur le jeton déjà sélectionné : l'applique */
+  function pick(id,delta){
+    if(sel!==id){ sel=id; refresh(); showInfo(id); return; }
+    nudge(id,delta);
+  }
   /* clic / clic droit */
   let tp=null, tapAt=0; /* tactile : un toucher bref ajoute le jeton dès le relâchement, sans attendre le click (iOS peut l'avaler) */
   grid.addEventListener('click',e=>{
     const it=e.target.closest('.ntkp-it'); if(!it||Drag.recent()||Date.now()-tapAt<700) return;
-    nudge(it.dataset.id,(e.shiftKey||e.altKey)?-1:1);
+    pick(it.dataset.id,(e.shiftKey||e.altKey)?-1:1);
   });
   grid.addEventListener('pointerup',e=>{
     if(e.pointerType!=='touch'||!tp||tp.pid!==e.pointerId) return;
     const m=Math.hypot(e.clientX-tp.x,e.clientY-tp.y), id=tp.id; tp=null;
-    if(m>10) return; tapAt=Date.now(); nudge(id,1);
+    if(m>10) return; tapAt=Date.now(); pick(id,1);
   });
   grid.addEventListener('pointercancel',()=>{ tp=null; });
-  grid.addEventListener('contextmenu',e=>{ const it=e.target.closest('.ntkp-it'); if(!it) return; e.preventDefault(); nudge(it.dataset.id,-1); });
+  grid.addEventListener('contextmenu',e=>{ const it=e.target.closest('.ntkp-it'); if(!it) return; e.preventDefault(); pick(it.dataset.id,-1); });
   grid.addEventListener('pointerover',e=>{ if(e.pointerType==='touch') return; const it=e.target.closest('.ntkp-it'); if(it) showInfo(it.dataset.id); });
   grid.addEventListener('pointerleave',()=>showInfo(sel));
   grid.addEventListener('dragstart',e=>e.preventDefault());

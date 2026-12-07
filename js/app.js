@@ -909,7 +909,13 @@ const STR={
     'nara:ally:label':'Vie des héros','nara:ally:btn':'Vie des héros',
     'nara:health:reset2':'Réinitialiser la Vie des héros à son maximum','nara:health:track2':'Vie des héros : cliquer pour appliquer des dégâts ou des soins',
     'nara:pop:titleA':'Vie des héros','nara:tk:title':'Jetons sur Naraxus','nara:tk:btn':'Jetons',
-    'nara:pop:cur':'Vie actuelle :'
+    'nara:pop:cur':'Vie actuelle :',
+    'nara:room:btn':'Salle','nara:room:title':'Salle en ligne','nara:room:off':'Hors ligne. Cet écran reste local.',
+    'nara:room:connecting':'Connexion à la salle {c}…','nara:room:on1':'Salle {c} · 1 joueur connecté','nara:room:onN':'Salle {c} · {n} joueurs connectés',
+    'nara:room:unavail':'Impossible de joindre le réseau des salles. Vérifie ta connexion Internet (ou ton pare-feu) et réessaie.',
+    'nara:room:create':'Créer une salle','nara:room:code':'Rejoindre avec un code','nara:room:join':'Rejoindre','nara:room:leave':'Quitter la salle',
+    'nara:room:copy':'Copier le code','nara:room:copied':'Code copié','nara:room:badcode':'Code invalide : 4 à 6 lettres ou chiffres.',
+    'nara:room:note':'Tous les joueurs de la salle voient et modifient la Vie de Naraxus, la Vie des héros et les jetons posés. Rejoindre une salle remplace ton écran ; en la quittant, tu retrouves l’écran d’avant.'
   },
   /* English : traduction complète du texte d'interface ; les noms propres (héros,
      capacités, jetons uniques, extensions) ne sont volontairement pas dans cette liste. */
@@ -1016,6 +1022,12 @@ const STR={
     'nara:tk:all':'All','nara:tk:other':'Other','nara:tk:none':'No token found','nara:tk:clear':'Clear all','nara:tk:clear2':'Confirm?','nara:tk:del':'Remove this token',
     'nara:pop:closelabel':'Close',
     'nara:pop:cur':'Current Health:',
+    'nara:room:btn':'Room','nara:room:title':'Online room','nara:room:off':'Offline. This screen stays local.',
+    'nara:room:connecting':'Connecting to room {c}…','nara:room:on1':'Room {c} · 1 player connected','nara:room:onN':'Room {c} · {n} players connected',
+    'nara:room:unavail':'Cannot reach the room network. Check your Internet connection (or firewall) and try again.',
+    'nara:room:create':'Create a room','nara:room:code':'Join with a code','nara:room:join':'Join','nara:room:leave':'Leave the room',
+    'nara:room:copy':'Copy code','nara:room:copied':'Code copied','nara:room:badcode':'Invalid code: 4 to 6 letters or digits.',
+    'nara:room:note':"Everyone in the room sees and edits Naraxus' Health, the heroes' Health and the tokens placed on Naraxus. Joining a room replaces your screen; leaving it brings your previous screen back.",
     'nara:pop:dmglabel':'Damage or healing',
     'nara:pop:dmgbtn':'− Damage','nara:pop:healbtn':'+ Heal'
   }
@@ -1541,7 +1553,27 @@ const NHP=(function(){
   function mkBar(c){
     const box=document.getElementById(c.box), track=document.getElementById(c.track), fill=document.getElementById(c.fill), num=document.getElementById(c.num), reset=document.getElementById(c.reset);
     const B={max:0,cur:0,dead:false,idx:-1,h:[],on:false,c};
-    B.save=function(){ try{ localStorage.setItem(c.key,JSON.stringify({idx:B.idx,max:B.max,cur:B.cur,h:B.h,on:B.on})); }catch(e){} };
+    let quiet=false; /* vrai pendant l'application d'un changement venu de la salle : on ne le renvoie pas */
+    B.dump=function(){ return B.max>0?{i:B.idx,m:B.max,c:B.cur,o:B.on?1:0,h:B.h.slice(0,MAXH)}:null; };
+    B.save=function(){ try{ localStorage.setItem(c.key,JSON.stringify({idx:B.idx,max:B.max,cur:B.cur,h:B.h,on:B.on})); }catch(e){}
+      if(!quiet&&window.NaraRoom) window.NaraRoom.bar(c.ally?'ally':'boss',B.dump()); };
+    /* état venu de la salle (o = {i,m,c,o,h}) ou remise à zéro (null) : sans son, avec l'animation de coup si la Vie a bougé */
+    B.remote=function(o){
+      quiet=true;
+      try{
+        if(!o||!(o.m>0)){
+          const had=B.max>0; B.max=0; B.cur=0; B.dead=false; B.idx=-1; B.h=[]; B.on=false; box.classList.remove('out'); B.show(false);
+          try{ localStorage.removeItem(c.key); }catch(e){} B.paint(); if(had&&active===B) renderHist(); return;
+        }
+        const was=B.cur, hadMax=B.max;
+        B.idx=o.i; B.max=o.m; B.cur=Math.max(0,Math.min(B.max+10,o.c)); B.dead=B.cur<=0; B.h=o.h.slice(0,MAXH); B.on=!!o.o;
+        if(c.hideable) B.show(B.on); else B.show(true);
+        box.classList.toggle('out',B.dead); B.paint(); B.save();
+        if(!hadMax&&B.on){ box.classList.remove('neon-on'); void box.offsetWidth; box.classList.add('neon-on'); }
+        else if(B.cur!==was){ box.classList.remove('hit'); void box.offsetWidth; box.classList.add('hit'); }
+        if(active===B) renderHist();
+      }finally{ quiet=false; }
+    };
     B.load=function(){ try{ const r=localStorage.getItem(c.key); if(!r) return null; const o=JSON.parse(r);
       if(o&&typeof o.max==='number'&&o.max>0&&typeof o.cur==='number') return o; }catch(e){} return null; };
     B.paint=function(){
@@ -1629,7 +1661,13 @@ const NHP=(function(){
 
   return {
     esc(){ if(pop.classList.contains('on')){ closePop(); return true; } return false; },
-    refresh(){ if(active&&pop.classList.contains('on')){ ttl.textContent=title(active); renderHist(); } }
+    refresh(){ if(active&&pop.classList.contains('on')){ ttl.textContent=title(active); renderHist(); } },
+    /* salle en ligne : état des deux barres, et application d'un état reçu */
+    dump(){ return {boss:boss.dump(),ally:ally.dump()}; },
+    remote(which,o){
+      if(which==='ally'){ ally.remote(o); allyUI(); return; }
+      boss.remote(o); press(boss.max>0&&hpBtns[boss.idx]?boss.idx:-1);
+    }
   };
 })();
 
@@ -1638,7 +1676,8 @@ const NTK=(function(){
   const layer=document.getElementById('ntklayer'), pick=document.getElementById('ntkpick'), btn=document.getElementById('naratk');
   const search=document.getElementById('ntksearch'), grid=document.getElementById('ntkgrid'), chips=document.getElementById('ntkchips');
   const KEY='dtdb.naratk', MAX=60;
-  let placed=[], uid=1, built=false, filt='all', suppress=0;
+  let placed=[], uid=1, built=false, filt='all', suppress=0, zc=0;
+  const NR=()=>window.NaraRoom||null; /* salle en ligne (js/naraRoom.js), absente tant qu'on ne l'a pas chargée */
   const TKD=DATA.tokens||{};
   const ids=Object.keys(TKD).filter(id=>TKD[id].icon);
   const nz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -1646,7 +1685,7 @@ const NTK=(function(){
   const byU=u=>placed.find(p=>p.u===u);
 
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(placed)); }catch(e){} }
-  function load(){ try{ const a=JSON.parse(localStorage.getItem(KEY)||'[]'); if(Array.isArray(a)) placed=a.filter(p=>p&&TKD[p.id]&&typeof p.x==='number'&&typeof p.y==='number').slice(0,MAX).map(p=>({u:uid++,id:p.id,x:p.x,y:p.y})); }catch(e){} }
+  function load(){ try{ const a=JSON.parse(localStorage.getItem(KEY)||'[]'); if(Array.isArray(a)) placed=a.filter(p=>p&&TKD[p.id]&&typeof p.x==='number'&&typeof p.y==='number').slice(0,MAX).map(p=>({u:uid++,id:p.id,x:p.x,y:p.y,z:++zc})); }catch(e){} }
 
   /* zone libre = colonne centrale entre les règles et les attaques (écran entier si elle est masquée) */
   function zone(){
@@ -1674,20 +1713,20 @@ const NTK=(function(){
     place(el,p,zone()); layer.appendChild(el); return el;
   }
   function add(id,x,y){
-    if(placed.length>=MAX){ const o=placed.shift(), oe=layer.querySelector('.ntk[data-u="'+o.u+'"]'); if(oe) oe.remove(); }
+    if(placed.length>=MAX){ const o=placed.shift(), oe=layer.querySelector('.ntk[data-u="'+o.u+'"]'); if(oe) oe.remove(); if(NR()) NR().tokDel(o); }
     const z=zone(); let q;
     if(x==null){ const k=placed.length%6; q={x:.5+(k%3-1)*.17,y:.3+Math.floor(k/3)*.12+(k%2)*.03}; }
     else q=fromPx(x,y,z);
-    const p={u:uid++,id,x:q.x,y:q.y}; placed.push(p); mkTok(p); save(); return p;
+    const p={u:uid++,id,x:q.x,y:q.y,z:++zc}; placed.push(p); mkTok(p); save(); if(NR()) NR().tok(p); return p;
   }
   function remove(u){
-    const el=layer.querySelector('.ntk[data-u="'+u+'"]'); placed=placed.filter(p=>p.u!==u); save();
+    const el=layer.querySelector('.ntk[data-u="'+u+'"]'), p0=byU(u); placed=placed.filter(p=>p.u!==u); save(); if(p0&&NR()) NR().tokDel(p0);
     if(el){ el.classList.add('out'); setTimeout(()=>el.remove(),220); }
   }
   function clearSel(except){ layer.querySelectorAll('.ntk.sel').forEach(e=>{ if(e!==except) e.classList.remove('sel'); }); }
 
   /* --- jetons posés : glisser pour déplacer, clic pour afficher la croix (la croix fait partie du jeton : on peut aussi le saisir par elle) --- */
-  let zTop=100;
+  let zTop=100, livePush=0;
   layer.addEventListener('pointerdown',e=>{
     const el=e.target.closest('.ntk'); if(!el||e.button>0) return;
     const p=byU(+el.dataset.u); if(!p) return;
@@ -1695,8 +1734,9 @@ const NTK=(function(){
     const z0=zone(), q=toPx(p,z0), ox=e.clientX-q.x, oy=e.clientY-q.y, sx=e.clientX, sy=e.clientY; let moved=false;
     const mv=ev=>{
       if(ev.pointerId!==e.pointerId) return;
-      if(!moved){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; moved=true; el.classList.add('drag'); el.classList.remove('sel'); el.style.zIndex=++zTop; placed=placed.filter(x=>x!==p); placed.push(p); }
+      if(!moved){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return; moved=true; el.classList.add('drag'); el.classList.remove('sel'); el.style.zIndex=++zTop; placed=placed.filter(x=>x!==p); placed.push(p); p.z=++zc; }
       const z=zone(), np=fromPx(ev.clientX-ox,ev.clientY-oy,z); p.x=np.x; p.y=np.y; place(el,p,z);
+      if(NR()){ const t=performance.now(); if(t-livePush>140){ livePush=t; NR().tok(p); } } /* les autres voient le jeton bouger */
       pick.classList.toggle('rm',pickOpen()&&over(pick,ev.clientX,ev.clientY));
       ev.preventDefault();
     };
@@ -1704,7 +1744,7 @@ const NTK=(function(){
       if(ev.pointerId!==e.pointerId) return;
       document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
       pick.classList.remove('rm');
-      if(moved){ el.classList.remove('drag'); if(ev.type==='pointerup'&&pickOpen()&&over(pick,ev.clientX,ev.clientY)) remove(p.u); else save(); }
+      if(moved){ el.classList.remove('drag'); if(ev.type==='pointerup'&&pickOpen()&&over(pick,ev.clientX,ev.clientY)) remove(p.u); else{ save(); if(NR()) NR().tok(p); } }
       else if(ev.type==='pointerup'){
         if(onX&&el.classList.contains('sel')) remove(p.u);
         else { const was=el.classList.contains('sel'); clearSel(); el.classList.toggle('sel',!was); }
@@ -1795,11 +1835,36 @@ const NTK=(function(){
     esc(){ if(pickOpen()){ openPick(false); return true; } return false; },
     refresh(){ texts(); layer.querySelectorAll('.ntk').forEach(el=>{ const n=nm(el.dataset.id); el.title=n; el.querySelector('.ntk-n').textContent=n; const x=el.querySelector('.ntk-x'); x.title=UI('nara:tk:del','Retirer ce jeton'); x.setAttribute('aria-label',x.title); });
       const cl=document.getElementById('ntkclear'); if(!cl.classList.contains('armed')) cl.textContent=UI('nara:tk:clear','Tout retirer'); },
-    pos:posAll, count:()=>placed.length
+    pos:posAll, count:()=>placed.length,
+    /* salle en ligne : jetons posés (sans leur clé de salle) et application d'une liste reçue [{k,id,x,y,z}] ;
+       la liste remplace entièrement l'écran, un jeton en cours de déplacement par ce joueur n'est pas touché */
+    dump(){ return placed.map(p=>({id:p.id,x:p.x,y:p.y})); },
+    live(){ return placed; },
+    sync(items){
+      let ch=false;
+      placed.slice().forEach(p=>{
+        const it=p.k!=null?items.find(i=>i.k===p.k):null;
+        if(it) return;
+        const el=layer.querySelector('.ntk[data-u="'+p.u+'"]'); placed=placed.filter(q=>q!==p); ch=true;
+        if(el){ el.classList.add('out'); setTimeout(()=>el.remove(),220); }
+      });
+      items.forEach(it=>{
+        let p=placed.find(q=>q.k===it.k&&it.k!=null);
+        if(!p){ p={u:uid++,k:it.k,id:it.id,x:it.x,y:it.y,z:it.z}; placed.push(p); mkTok(p); ch=true; }
+        else if(p.id!==it.id||p.x!==it.x||p.y!==it.y||p.z!==it.z){
+          const el=layer.querySelector('.ntk[data-u="'+p.u+'"]'), mine=el&&el.classList.contains('drag');
+          if(!mine){ p.x=it.x; p.y=it.y; p.z=it.z; if(el){ place(el,p,zone()); el.style.zIndex=''; } ch=true; }
+        }
+        if(it.z>zc) zc=it.z;
+      });
+      placed.sort((a,b)=>(a.z||0)-(b.z||0));
+      placed.forEach((p,i)=>{ const el=layer.querySelector('.ntk[data-u="'+p.u+'"]'); if(el) el.style.zIndex=i+1; });
+      if(ch) save();
+    }
   };
 })();
-function naraXEsc(){ return NHP.esc()||NTK.esc(); }
-function naraXRefresh(){ NHP.refresh(); NTK.refresh(); }
+function naraXEsc(){ return NHP.esc()||NTK.esc()||(window.NaraRoom&&window.NaraRoom.esc())||false; }
+function naraXRefresh(){ NHP.refresh(); NTK.refresh(); if(window.NaraRoom) window.NaraRoom.refresh(); }
 
 /* --- ambiance sonore de Naraxus : lecture/pause du MP3 (bouton du bandeau du haut) --- */
 const musicBtn=document.getElementById('naramusic'), musicAudio=document.getElementById('naraaudio');
