@@ -42,12 +42,21 @@ async function probe(){
 }
 /* relais TURN : liste fixe (turnConfig) ou récupérée à la demande auprès d'un service (turnApi → tableau iceServers) */
 let turnP=null, TURN_RES=null;
+/* la réponse du service n'est que des données : on ne garde que des adresses stun:/turn:/turns: et des identifiants texte */
+function cleanIce(a){
+  if(!Array.isArray(a)) return [];
+  return a.slice(0,12).map(s=>{
+    if(!s||typeof s!=='object') return null; const u=(Array.isArray(s.urls)?s.urls:[s.urls]).filter(x=>typeof x==='string'&&/^(stun|turns?):[\w.:?=&%-]{3,120}$/i.test(x)).slice(0,8);
+    if(!u.length) return null; const o={urls:u};
+    if(typeof s.username==='string'&&s.username.length<300) o.username=s.username; if(typeof s.credential==='string'&&s.credential.length<300) o.credential=s.credential; return o;
+  }).filter(Boolean);
+}
 function loadTurn(){
   const c=cfg(); if(c.turnConfig&&c.turnConfig.length){ TURN_RES=c.turnConfig; return Promise.resolve(TURN_RES); }
   if(!c.turnApi||typeof fetch!=='function') return Promise.resolve(null);
   if(turnP) return turnP;
   turnP=Promise.race([ fetch(c.turnApi,{cache:'no-store'}).then(r=>r.ok?r.json():null), new Promise(res=>setTimeout(()=>res(null),3500)) ])
-    .then(a=>{ if(Array.isArray(a)&&a.length){ TURN_RES=a; return a; } turnP=null; return null; }).catch(()=>{ turnP=null; return null; });
+    .then(cleanIce).then(a=>{ if(a.length){ TURN_RES=a; return a; } turnP=null; return null; }).catch(()=>{ turnP=null; return null; });
   return turnP;
 }
 const active=new Map();   /* nom de salle -> promesse de fin de départ (Trystero refuse deux fois la même salle) */
