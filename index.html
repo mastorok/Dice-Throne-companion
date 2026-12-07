@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Dice Throne">
 <meta name="theme-color" content="#121d1c">
 <style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<link rel="stylesheet" href="css/style.css?v=138">
+<link rel="stylesheet" href="css/style.css?v=140">
 </head>
 <body>
 
@@ -308,6 +308,7 @@
     <button class="homebtn narabtn" id="nararulesbtn" type="button" aria-expanded="false" aria-controls="nararules" data-i18n="nara:top:rules">Règles</button>
     <button class="homebtn narabtn" id="naratk" type="button" aria-pressed="false" aria-expanded="false" aria-controls="ntkpick" data-i18n="nara:tk:btn">Jetons</button>
     <button class="homebtn narabtn" id="naraally" type="button" aria-pressed="false" data-i18n="nara:ally:btn">Health héros</button>
+    <button class="homebtn narabtn" id="nararoom" type="button" aria-pressed="false" aria-haspopup="dialog" aria-controls="nroom">Salle</button>
     <button class="homebtn narabtn" id="naramusic" type="button" aria-pressed="false" title="Joue l'ambiance sonore de Naraxus (MP3, en boucle)"><span data-i18n="nara:top:music">♪ Ambiance</span></button>
     <audio id="naraaudio" loop preload="none" src="assets/naraxus-ambience.mp3"></audio>
   </div>
@@ -344,6 +345,29 @@
         <button type="button" id="nhheal" class="homebtn narabtn" data-i18n="nara:pop:healbtn">+ Soin</button>
       </div>
       <div class="nhh"><h5 data-i18n="nara:pop:hist">Historique</h5><ol id="nhhist"></ol></div>
+    </div>
+  </div>
+  <div class="nhpop nrm" id="nroom" hidden>
+    <div class="nhpop-card" role="dialog" aria-modal="true" aria-label="Salle en ligne" data-i18n="nara:room:title" data-i18n-attr="aria-label">
+      <button type="button" id="nroomclose" class="nhpop-x" aria-label="Fermer" data-i18n="nara:pop:closelabel" data-i18n-attr="aria-label">✕</button>
+      <p class="nhpop-t" data-i18n="nara:room:title">Salle en ligne</p>
+      <p class="nrm-st" id="nroomst" role="status" aria-live="polite"></p>
+      <div id="nroomoff">
+        <button type="button" id="nroomcreate" class="homebtn narabtn nrm-big" data-i18n="nara:room:create">Créer une salle</button>
+        <label for="nroomin" data-i18n="nara:room:code">Rejoindre avec un code</label>
+        <div class="nhpop-row">
+          <input type="text" id="nroomin" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ABC123">
+          <button type="button" id="nroomjoin" class="homebtn narabtn" data-i18n="nara:room:join">Rejoindre</button>
+        </div>
+      </div>
+      <div id="nroomon" hidden>
+        <p class="nrm-codebox"><b id="nroomcode"></b></p>
+        <div class="nhpop-row">
+          <button type="button" id="nroomcopy" class="homebtn narabtn" data-i18n="nara:room:copy">Copier le code</button>
+          <button type="button" id="nroomleave" class="homebtn narabtn" data-i18n="nara:room:leave">Quitter la salle</button>
+        </div>
+      </div>
+      <p class="nrm-note" data-i18n="nara:room:note">Tous les joueurs de la salle voient et modifient la Vie de Naraxus, la Vie des héros et les jetons posés. Rejoindre une salle remplace ton écran ; en la quittant, tu retrouves l’écran d’avant.</p>
     </div>
   </div>
 </div>
@@ -603,6 +627,7 @@
 <script src="js/data.js?v=139"></script>
 <script src="js/i18n.js?v=139"></script>
 <script src="js/images.js?v=138"></script>
-<script src="js/app.js?v=138"></script>
+<script src="js/app.js?v=140"></script>
+<script src="js/naraRoom.js?v=140"></script>
 </body>
 </html>
