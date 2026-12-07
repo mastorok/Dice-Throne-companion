@@ -10,6 +10,35 @@ const CFG0={ appId:'dicethrone-companion-versus-1', lib:'vendor/trystero-mqtt.mi
 const cfg=()=>Object.assign({},CFG0,window.DTVS_CFG||{});
 const TOPICS={cells:1,sync:1};
 const PKEYS=['r','n','s','c','a','x','y','wx','wy','v','k'];
+/* --- suivi des connexions WebRTC créées par la bibliothèque : sert au diagnostic (signalisation OK mais liaison directe en échec ?) --- */
+const NativePC=typeof RTCPeerConnection==='function'?RTCPeerConnection:null, PCS=[];
+if(NativePC){
+  const W=function(){ const pc=new NativePC(...arguments); const rec={t:Date.now(),ice:'new',conn:'new',neg:false,tn:0,cand:{host:0,srflx:0,relay:0,prflx:0}}; let sawOffer=false; PCS.push(rec); if(PCS.length>150) PCS.shift();
+    pc.addEventListener('iceconnectionstatechange',()=>{ rec.ice=pc.iceConnectionState; });
+    pc.addEventListener('connectionstatechange',()=>{ rec.conn=pc.connectionState; });
+    /* neg : une offre/réponse a été échangée avec un autre joueur (les connexions « de réserve » créées d'avance n'en ont pas) */
+    pc.addEventListener('signalingstatechange',()=>{ if(pc.signalingState!=='stable') sawOffer=true; else if(sawOffer&&!rec.neg){ rec.neg=true; rec.tn=Date.now(); } });
+    pc.addEventListener('icecandidate',e=>{ const m=e.candidate&&/ typ (\w+)/.exec(e.candidate.candidate); if(m&&rec.cand[m[1]]!=null) rec.cand[m[1]]++; });
+    return pc; };
+  W.prototype=NativePC.prototype; Object.setPrototypeOf(W,NativePC); window.RTCPeerConnection=W;
+}
+const hostOf=u=>{ try{ return new URL(u).host; }catch(e){ return String(u).slice(0,40); } };
+/* sonde : ce que ton réseau laisse passer (STUN / TURN) → type de NAT */
+async function probe(){
+  const c=cfg(), out={ok:false,host:0,srflx:[],relay:[],udp:null,turn:!!(c.turnConfig&&c.turnConfig.length),err:null};
+  if(!NativePC){ out.err='webrtc'; return out; }
+  const ice=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}].concat(c.turnConfig||[]);
+  let pc; try{
+    pc=new NativePC({iceServers:ice}); pc.createDataChannel('probe');
+    const done=new Promise(res=>{ const tm=setTimeout(res,7000);
+      pc.onicecandidate=e=>{ if(!e.candidate){ clearTimeout(tm); res(); return; } const s=e.candidate.candidate, m=/ (udp|tcp) \d+ (\S+) (\d+) typ (\w+)/i.exec(s); if(!m) return;
+        if(m[4]==='host') out.host++; else if(m[4]==='srflx'){ const k=m[2]+':'+m[3]; if(out.srflx.indexOf(k)<0) out.srflx.push(k); } else if(m[4]==='relay') out.relay.push(m[1].toLowerCase()); };
+      pc.onicegatheringstatechange=()=>{ if(pc.iceGatheringState==='complete'){ clearTimeout(tm); res(); } }; });
+    await pc.setLocalDescription(await pc.createOffer()); await done; out.ok=true;
+  }catch(e){ out.err=String(e&&e.message||e).slice(0,80); }
+  try{ pc&&pc.close(); }catch(e){}
+  out.udp=out.srflx.length>0||out.relay.indexOf('udp')>=0; return out;
+}
 const active=new Map();   /* nom de salle -> promesse de fin de départ (Trystero refuse deux fois la même salle) */
 let libP=null;
 
@@ -89,11 +118,15 @@ async function join(name){
       active.set(name,done); return done;
     }
   };
+  room.diag=()=>{ let rs={}; try{ rs=T.getRelaySockets()||{}; }catch(e){}
+    return { age:Date.now()-t0, conn:conn, peers:peers.size, seen:[...peers.values()].filter(p=>p.seen).length, turn:!!(c.turnConfig&&c.turnConfig.length),
+      relays:Object.keys(rs).map(u=>({h:hostOf(u),ok:!!(rs[u]&&rs[u].readyState===1)})),
+      pcs:PCS.filter(p=>p.t>=t0-1500).map(p=>({ice:p.ice,conn:p.conn,neg:p.neg,age:p.neg?Date.now()-p.tn:0,cand:Object.assign({},p.cand)})) }; };
   room.debug=()=>({peers:Object.keys(rm.getPeers()),map:[...peers.keys()],conn:conn,sockets:Object.values(T.getRelaySockets()).map(x=>x.readyState)});
   updConn();
   window.DTVS_P2P.last=room;
   return room;
 }
 
-window.DTVS_P2P={ ok:()=>typeof RTCPeerConnection==='function', join:join };
+window.DTVS_P2P={ ok:()=>typeof RTCPeerConnection==='function', join:join, probe:probe, diag:()=>window.DTVS_P2P.last&&window.DTVS_P2P.last.diag?window.DTVS_P2P.last.diag():null };
 })();

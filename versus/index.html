@@ -641,8 +641,8 @@ details.rl .rt{margin:.2rem .55rem .5rem 1.65rem;font-size:.88rem;line-height:1.
 
 <div id="cursors" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="config.js"></script>
-<script src="p2p.js"></script>
+<script src="config.js?v=139"></script>
+<script src="p2p.js?v=139"></script>
 <script>
 (function(){
 'use strict';
@@ -787,7 +787,18 @@ const U=[
  ['Salle créée : donne le code aux autres joueurs',null,'Room created: give the code to the other players'],
  ['Crée une salle puis donne le code à tes adversaires : ils ouvrent cette page, tapent le code et rejoignent. Les navigateurs se relient directement entre eux, rien n’est enregistré sur un serveur ; la salle reste ouverte tant qu’un joueur garde la page ouverte. Sans salle, la page fonctionne en local sur cet écran.',null,'Create a room, then give the code to your opponents: they open this page, type the code and join. Browsers connect directly to each other and nothing is stored on a server; the room stays open as long as one player keeps the page open. Without a room, the page works locally on this screen.'],
  ['Impossible de joindre le réseau des salles. Vérifie ta connexion Internet (ou ton pare-feu) et réessaie.',null,'Cannot reach the room network. Check your internet connection (or firewall) and try again.'],
- ['Salle indisponible : réseau des salles injoignable',null,'Room unavailable: cannot reach the room network']
+ ['Salle indisponible : réseau des salles injoignable',null,'Room unavailable: cannot reach the room network'],
+ ['Diagnostic de connexion',null,'Connection check'],
+ ['Aucune salle active : crée une salle ou rejoins-en une, puis relance le diagnostic.',null,'No active room: create or join one, then run the check again.'],
+ ['Relais de signalisation joints : {n}/{m}',null,'Signaling relays reached: {n}/{m}'],['Joueurs reliés : {n}',null,'Connected players: {n}'],
+ ['Tentatives de liaison directe : {n} (réussies {k}, échouées {f})',null,'Direct link attempts: {n} (succeeded {k}, failed {f})'],
+ ['Aucun relais joignable : ton réseau, un pare-feu ou une extension bloque les serveurs publics de signalisation. Essaie depuis un autre réseau (partage de connexion 4G) pour comparer.',null,'No relay reachable: your network, a firewall or an extension blocks the public signaling servers. Try from another network (4G hotspot) to compare.'],
+ ['Tout va bien : les joueurs sont reliés.',null,'All good: the players are connected.'],['Recherche des autres joueurs…',null,'Looking for the other players…'],
+ ['Relais joints, mais aucun autre joueur n’est détecté dans cette salle. Vérifie que vous avez exactement le même code et la même adresse de page (…/versus/), et que l’autre joueur est bien dans la salle. Si vos listes de relais joints sont différentes (✓ ✗), vous ne vous voyez pas.',null,'Relays reached, but no other player is detected in this room. Check that you have exactly the same code and the same page address (…/versus/), and that the other player is in the room. If your lists of reached relays differ (✓ ✗), you cannot see each other.'],
+ ['Un autre joueur a été détecté mais la liaison directe échoue : l’un des deux réseaux est trop strict (NAT symétrique, 4G, pare-feu). Un relais TURN est nécessaire.',null,'Another player was detected but the direct link fails: one of the two networks is too strict (symmetric NAT, 4G, firewall). A TURN relay is needed.'],
+ ['Liaison en cours…',null,'Linking…'],['Test du réseau en cours…',null,'Testing the network…'],['Test du réseau impossible (WebRTC indisponible).',null,'Network test impossible (WebRTC unavailable).'],
+ ['Réseau : UDP bloqué ou serveurs STUN injoignables',null,'Network: UDP blocked or STUN servers unreachable'],['Réseau : NAT strict (symétrique)',null,'Network: strict (symmetric) NAT'],['Réseau : NAT standard',null,'Network: standard NAT'],
+ ['Relais TURN : joignable ✓',null,'TURN relay: reachable ✓'],['Relais TURN : configuré mais injoignable ✗',null,'TURN relay: configured but unreachable ✗'],['Relais TURN : non configuré',null,'TURN relay: not configured']
 ];
 const UIT={fr:{},en:{}};
 U.forEach(r=>{ if(r[1]!=null) UIT.fr[r[0]]=r[1]; if(r[2]!=null) UIT.en[r[0]]=r[2]; });
@@ -2246,6 +2257,47 @@ const Game=(function(){
   R.create=h('button',{type:'button',class:'btn',text:'Créer une salle'}); R.create.addEventListener('click',()=>Net.create());
   s.append(h('div',{class:'row',style:'margin-top:.5rem'},R.code,R.join,R.create));
   s.append(h('p',{class:'note',text:HOSTED_UI?'Crée une salle puis donne le code à tes adversaires : ils ouvrent cette page, tapent le code et rejoignent. Les navigateurs se relient directement entre eux, rien n’est enregistré sur un serveur ; la salle reste ouverte tant qu’un joueur garde la page ouverte. Sans salle, la page fonctionne en local sur cet écran.':'Crée une salle puis donne le code à tes adversaires : ils ouvrent cette page, tapent le code et rejoignent. Il faut être connecté à claude.ai dans la même organisation. Sans salle, la page fonctionne en local sur cet écran.'}));
+  /* diagnostic de connexion (page hébergée) : relais de signalisation, liaisons directes, type de NAT */
+  if(HOSTED_UI&&window.DTVS_P2P.probe){
+    R.dgBtn=h('button',{type:'button',class:'btn',style:'margin-top:.6rem',text:'Diagnostic de connexion'});
+    R.dgOut=h('div',{class:'note',style:'margin:.5rem 0 0;white-space:pre-line',hidden:true});
+    let dgT=null, dgProbe=null, dgOn=false;
+    function dgRender(){
+      const P=window.DTVS_P2P, d=P.diag(), L=[];
+      if(!Net.wanted()||!d) L.push(T('Aucune salle active : crée une salle ou rejoins-en une, puis relance le diagnostic.'));
+      else{
+        const ok=d.relays.filter(r=>r.ok).length;
+        L.push(F('Relais de signalisation joints : {n}/{m}',{n:ok,m:d.relays.length||3})+(d.relays.length?' ('+d.relays.map(r=>(r.h.split('.').slice(-2,-1)[0]||r.h)+(r.ok?' ✓':' ✗')).join(', ')+')':''));
+        const eng=d.pcs.filter(x=>x.neg), up=eng.filter(x=>x.ice==='connected'||x.ice==='completed'||x.conn==='connected'), bad=eng.filter(x=>up.indexOf(x)<0&&(x.ice==='failed'||x.conn==='failed'||x.age>14000));
+        L.push(F('Joueurs reliés : {n}',{n:d.peers}));
+        L.push(F('Tentatives de liaison directe : {n} (réussies {k}, échouées {f})',{n:eng.length,k:up.length,f:bad.length}));
+        let v;
+        if(!ok) v='Aucun relais joignable : ton réseau, un pare-feu ou une extension bloque les serveurs publics de signalisation. Essaie depuis un autre réseau (partage de connexion 4G) pour comparer.';
+        else if(d.peers>0) v='Tout va bien : les joueurs sont reliés.';
+        else if(!eng.length) v=d.age<15000?'Recherche des autres joueurs…':'Relais joints, mais aucun autre joueur n’est détecté dans cette salle. Vérifie que vous avez exactement le même code et la même adresse de page (…/versus/), et que l’autre joueur est bien dans la salle. Si vos listes de relais joints sont différentes (✓ ✗), vous ne vous voyez pas.';
+        else if(bad.length) v='Un autre joueur a été détecté mais la liaison directe échoue : l’un des deux réseaux est trop strict (NAT symétrique, 4G, pare-feu). Un relais TURN est nécessaire.';
+        else v='Liaison en cours…';
+        L.push('→ '+T(v));
+      }
+      if(dgProbe===null) L.push(T('Test du réseau en cours…'));
+      else{
+        const q=dgProbe;
+        if(!q.ok) L.push(T('Test du réseau impossible (WebRTC indisponible).'));
+        else{
+          L.push(T(!q.udp?'Réseau : UDP bloqué ou serveurs STUN injoignables':q.srflx.length>=2?'Réseau : NAT strict (symétrique)':'Réseau : NAT standard'));
+          L.push(q.relay.length?T('Relais TURN : joignable ✓'):q.turn?T('Relais TURN : configuré mais injoignable ✗'):T('Relais TURN : non configuré'));
+        }
+      }
+      R.dgOut.textContent=L.join('\n');
+    }
+    R.dgBtn.addEventListener('click',()=>{
+      dgOn=!dgOn; R.dgOut.hidden=!dgOn; clearInterval(dgT);
+      if(!dgOn) return;
+      dgProbe=null; dgRender(); window.DTVS_P2P.probe().then(q=>{ dgProbe=q; if(dgOn) dgRender(); });
+      dgT=setInterval(()=>{ if(ov.hidden||!dgOn){ clearInterval(dgT); return; } dgRender(); },1000);
+    });
+    s.append(R.dgBtn,R.dgOut);
+  }
   R.nick=h('input',{type:'text',class:'field',id:'gmNick',maxlength:'20','aria-label':'Ton pseudo',style:'max-width:14rem'});
   R.nick.addEventListener('input',()=>{ ME.nick=R.nick.value.trim().slice(0,20)||'Joueur'; LS.set('dtvs.nick',ME.nick); Net.identity(); });
   s.append(h('div',{class:'row',style:'margin-top:.7rem'},h('label',{for:'gmNick',class:'note',style:'margin:0',text:'Ton pseudo'}),R.nick));
