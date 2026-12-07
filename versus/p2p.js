@@ -25,9 +25,10 @@ if(NativePC){
 const hostOf=u=>{ try{ return new URL(u).host; }catch(e){ return String(u).slice(0,40); } };
 /* sonde : ce que ton réseau laisse passer (STUN / TURN) → type de NAT */
 async function probe(){
-  const c=cfg(), out={ok:false,host:0,srflx:[],relay:[],udp:null,turn:!!(c.turnConfig&&c.turnConfig.length),err:null};
+  const out={ok:false,host:0,srflx:[],relay:[],udp:null,turn:false,err:null};
   if(!NativePC){ out.err='webrtc'; return out; }
-  const ice=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}].concat(c.turnConfig||[]);
+  const turn=await loadTurn(); out.turn=!!(turn&&turn.length);
+  const ice=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}].concat(turn||[]);
   let pc; try{
     pc=new NativePC({iceServers:ice}); pc.createDataChannel('probe');
     const done=new Promise(res=>{ const tm=setTimeout(res,7000);
@@ -38,6 +39,25 @@ async function probe(){
   }catch(e){ out.err=String(e&&e.message||e).slice(0,80); }
   try{ pc&&pc.close(); }catch(e){}
   out.udp=out.srflx.length>0||out.relay.indexOf('udp')>=0; return out;
+}
+/* relais TURN : liste fixe (turnConfig) ou récupérée à la demande auprès d'un service (turnApi → tableau iceServers) */
+let turnP=null, TURN_RES=null;
+/* la réponse du service n'est que des données : on ne garde que des adresses stun:/turn:/turns: et des identifiants texte */
+function cleanIce(a){
+  if(!Array.isArray(a)) return [];
+  return a.slice(0,12).map(s=>{
+    if(!s||typeof s!=='object') return null; const u=(Array.isArray(s.urls)?s.urls:[s.urls]).filter(x=>typeof x==='string'&&/^(stun|turns?):[\w.:?=&%-]{3,120}$/i.test(x)).slice(0,8);
+    if(!u.length) return null; const o={urls:u};
+    if(typeof s.username==='string'&&s.username.length<300) o.username=s.username; if(typeof s.credential==='string'&&s.credential.length<300) o.credential=s.credential; return o;
+  }).filter(Boolean);
+}
+function loadTurn(){
+  const c=cfg(); if(c.turnConfig&&c.turnConfig.length){ TURN_RES=c.turnConfig; return Promise.resolve(TURN_RES); }
+  if(!c.turnApi||typeof fetch!=='function') return Promise.resolve(null);
+  if(turnP) return turnP;
+  turnP=Promise.race([ fetch(c.turnApi,{cache:'no-store'}).then(r=>r.ok?r.json():null), new Promise(res=>setTimeout(()=>res(null),3500)) ])
+    .then(cleanIce).then(a=>{ if(a.length){ TURN_RES=a; return a; } turnP=null; return null; }).catch(()=>{ turnP=null; return null; });
+  return turnP;
 }
 const active=new Map();   /* nom de salle -> promesse de fin de départ (Trystero refuse deux fois la même salle) */
 let libP=null;
@@ -66,8 +86,8 @@ function cleanPresence(p){
 async function join(name){
   const T=await loadLib(); name=String(name).slice(0,64);
   if(active.has(name)) await active.get(name);
-  const c=cfg(), conf={appId:c.appId};
-  if(c.relayUrls) conf.relayUrls=c.relayUrls; if(c.rtcConfig) conf.rtcConfig=c.rtcConfig; if(c.turnConfig) conf.turnConfig=c.turnConfig;
+  const c=cfg(), conf={appId:c.appId}, turn=await loadTurn();
+  if(c.relayUrls) conf.relayUrls=c.relayUrls; if(c.rtcConfig) conf.rtcConfig=c.rtcConfig; if(turn) conf.turnConfig=turn;
   const rm=T.joinRoom(conf,name);
   const act=rm.makeAction('dtvs'), send=act[0], recv=act[1];
   const me={id:T.selfId,isMe:true,kind:'viewer',presence:{}};
@@ -119,7 +139,7 @@ async function join(name){
     }
   };
   room.diag=()=>{ let rs={}; try{ rs=T.getRelaySockets()||{}; }catch(e){}
-    return { age:Date.now()-t0, conn:conn, peers:peers.size, seen:[...peers.values()].filter(p=>p.seen).length, turn:!!(c.turnConfig&&c.turnConfig.length),
+    return { age:Date.now()-t0, conn:conn, peers:peers.size, seen:[...peers.values()].filter(p=>p.seen).length, turn:!!turn,
       relays:Object.keys(rs).map(u=>({h:hostOf(u),ok:!!(rs[u]&&rs[u].readyState===1)})),
       pcs:PCS.filter(p=>p.t>=t0-1500).map(p=>({ice:p.ice,conn:p.conn,neg:p.neg,age:p.neg?Date.now()-p.tn:0,cand:Object.assign({},p.cand)})) }; };
   room.debug=()=>({peers:Object.keys(rm.getPeers()),map:[...peers.keys()],conn:conn,sockets:Object.values(T.getRelaySockets()).map(x=>x.readyState)});
