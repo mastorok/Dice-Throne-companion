@@ -79,7 +79,7 @@ main.in{padding-block:clamp(1.1rem,7vh,5rem) 3rem;transition:padding-right 360ms
 .seats{display:grid;gap:1rem;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));align-items:start;}
 .duel{display:flex;align-items:stretch;gap:0;}
 .duel>.side{flex:1 1 0;min-width:0;}
-.duel>.vs{flex:0 0 auto;align-self:flex-start;margin:4.35rem -1.15rem 0;z-index:3;width:3.1rem;height:3.1rem;border-radius:50%;display:grid;place-items:center;
+.duel>.vs{flex:0 0 auto;align-self:flex-start;margin:4.35rem -.5rem 0;z-index:3;width:3.1rem;height:3.1rem;border-radius:50%;display:grid;place-items:center;
   font:400 1.1rem/1 var(--disp);letter-spacing:.04em;color:#ffe3b8;background:radial-gradient(circle at 40% 30%,#4a2a14,#160d08);border:2px solid rgba(255,170,90,.6);box-shadow:0 0 0 4px var(--bg),0 0 22px rgba(255,120,40,.45);
   animation:vsBeat 3.6s ease-in-out infinite;pointer-events:none;}
 .duel.ds>.vs{margin-top:7.2rem;}
@@ -127,6 +127,106 @@ main.in{padding-block:clamp(1.1rem,7vh,5rem) 3rem;transition:padding-right 360ms
 .st-bar{flex:1;min-width:0;}
 .st-shared{flex:1;min-width:0;padding:.55rem .7rem;border-radius:10px;border:1px dashed color-mix(in srgb,var(--tc,var(--c)) 50%,transparent);font:600 .8rem/1.3 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center;}
 .st-acts{display:flex;flex-wrap:wrap;gap:.35rem;}
+
+/* ---------- ressources (main de cartes, CP), boutons +/− et joueur actif ---------- */
+.st-main{align-items:stretch;}
+.st-main .st-portrait{width:5.4rem;height:auto;min-height:5.2rem;max-height:8.6rem;align-self:stretch;}
+.st-portrait.empty{border-style:dashed;background:rgba(0,0,0,.3);box-shadow:none;}
+.st-portrait.empty img{object-fit:contain;padding:.55rem;}
+.st-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.6rem;}
+.st-col>.st-bar,.st-col>.st-shared{flex:none;}
+.st-res{display:flex;align-items:center;gap:.45rem .7rem;flex-wrap:wrap;}
+.hand-wrap{position:relative;flex:1 1 9.5rem;min-width:0;display:flex;align-items:stretch;gap:.35rem;}
+.hand-btns{display:flex;flex-direction:column;justify-content:space-between;gap:.25rem;flex:none;}
+.cp-wrap{position:relative;flex:none;display:flex;align-items:center;gap:.3rem;margin-left:auto;}
+.rb{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
+  background:color-mix(in srgb,var(--c) 15%,#0b1110);color:var(--c1);font:700 1.1rem/1 var(--ui);user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:background 160ms var(--out),border-color 160ms var(--out),color 160ms var(--out),transform 220ms var(--over),opacity 200ms var(--out);}
+@media (hover:hover) and (pointer:fine){.rb:hover{background:color-mix(in srgb,var(--c) 36%,#0b1110);border-color:var(--c1);color:#fff;transform:scale(1.14);}}
+.rb:active{transform:scale(.84);}
+.rb:focus-visible{outline:2px solid var(--c1);outline-offset:2px;}
+.rb.lim{opacity:.4;}
+.nh-top .rb{width:1.5rem;height:1.5rem;font-size:1rem;}
+.hand{position:relative;flex:1;min-width:0;height:4.7rem;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);
+  background:radial-gradient(120% 150% at 50% 125%,color-mix(in srgb,var(--c) 22%,#0b1110),rgba(7,12,12,.78));box-shadow:inset 0 2px 10px rgba(0,0,0,.55);
+  transition:border-color 300ms var(--out),box-shadow 300ms var(--out);}
+.hand:focus-visible{outline:2px solid var(--c1);outline-offset:2px;}
+.hand::after{content:attr(data-empty);position:absolute;inset:0;display:none;place-items:center;font:600 .7rem/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);pointer-events:none;}
+.hand.none::after{display:grid;}
+.hand.over{border-color:var(--dmg);box-shadow:inset 0 2px 10px rgba(0,0,0,.55),0 0 14px rgba(255,138,107,.35);}
+.hcard{position:absolute;left:50%;bottom:.38rem;display:block;width:var(--cw,2.3rem);aspect-ratio:5/7;border-radius:5px;transform-origin:50% 130%;z-index:var(--z,1);
+  transform:translate(calc(-50% + var(--x,0px)),var(--y,0px)) rotate(var(--r,0deg));
+  background:linear-gradient(155deg,var(--c1),var(--c0) 60%,color-mix(in srgb,var(--c0) 65%,#000));border:1.5px solid rgba(255,255,255,.6);box-shadow:-2px 1px 6px rgba(0,0,0,.6);
+  transition:transform 560ms var(--over),opacity 300ms var(--out),filter 300ms var(--out);will-change:transform;}
+.hcard::before{content:"";position:absolute;inset:3px;border-radius:3px;border:1px solid rgba(255,255,255,.42);background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 3px,transparent 3px 6px);}
+.hcard::after{content:"";position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1;translate:-50% -50%;rotate:45deg;border:1.5px solid rgba(255,255,255,.75);border-radius:2px;background:rgba(0,0,0,.2);}
+.hand.nt .hcard{transition:none;}
+.hcard.pre{opacity:0;transform:translate(calc(-50% + var(--x0,70px)),12px) rotate(34deg) scale(.7);}
+.hcard.out{opacity:0;transform:translate(calc(-50% + var(--x,0px) + 38px),-14px) rotate(calc(var(--r,0deg) + 26deg)) scale(.8);pointer-events:none;transition-duration:420ms,300ms,300ms;}
+.hcard.over{filter:saturate(.45) brightness(.82);border-color:#ff9a86;}
+.cp-ic{position:relative;height:4.2rem;aspect-ratio:268/301;flex:none;background:var(--cpn) center/100% 100% no-repeat;filter:drop-shadow(0 3px 7px rgba(0,0,0,.55));}
+.cp-ic:focus-visible{outline:2px solid var(--c1);outline-offset:3px;border-radius:12px;}
+.cp-n{position:absolute;inset:0;display:grid;place-items:center;padding-top:6%;overflow:visible;}
+.cp-n .v{grid-area:1/1;font:800 1.95rem/1 "Segoe UI",system-ui,-apple-system,sans-serif;color:#cfe8f2;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 10px rgba(130,200,230,.35);}
+.cp-n .v.w{font-size:1.5rem;}
+.cp-n .v.up{animation:cpUp 580ms linear both;}
+.cp-n .v.dn{animation:cpDn 620ms linear both;}
+.cp-n .v.gone{animation:cpOut 200ms ease-in both;}
+.cp-n .v.gone.dn{animation-name:cpOutDn;}
+@keyframes cpUp{0%{scale:.15;opacity:0;animation-timing-function:cubic-bezier(.2,.8,.3,1)}55%{scale:1.34;opacity:1;animation-timing-function:cubic-bezier(.4,0,.3,1)}78%{scale:.92;animation-timing-function:ease-out}100%{scale:1;opacity:1}}
+@keyframes cpDn{0%{scale:1.95;opacity:0;animation-timing-function:ease-out}22%{scale:1.75;opacity:1;animation-timing-function:cubic-bezier(.5,0,.3,1)}58%{scale:.8;animation-timing-function:ease-out}80%{scale:1.1;animation-timing-function:ease-in-out}100%{scale:1;opacity:1}}
+@keyframes cpOut{to{scale:.5;opacity:0}}
+@keyframes cpOutDn{to{scale:1.7;opacity:0}}
+.cp-ic.up{animation:icUp 560ms var(--out);}
+.cp-ic.dn{animation:icDn 560ms var(--out);}
+@keyframes icUp{30%{filter:drop-shadow(0 0 14px rgba(255,213,138,.95)) brightness(1.3)}}
+@keyframes icDn{30%{filter:drop-shadow(0 0 12px rgba(255,120,100,.85)) brightness(.85)}}
+.rb.bump,.cp-ic.bump,.hand.bump,.st-chip.turn.bump{animation:resBump 340ms ease-out;}
+@keyframes resBump{0%,100%{translate:0}20%{translate:-4px}45%{translate:4px}70%{translate:-2px}}
+.res-float{position:absolute;left:50%;top:-.35rem;translate:-50% 0;padding:.14rem .5rem;border-radius:99px;font:700 .68rem/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#2a1c00;
+  background:linear-gradient(90deg,var(--gold2),#ffb44d);box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;z-index:6;animation:resFloat 900ms var(--out) forwards;}
+@keyframes resFloat{0%{opacity:0;transform:translateY(8px) scale(.7)}18%{opacity:1;transform:translateY(0) scale(1.1)}70%{opacity:1;transform:translateY(-8px)}100%{opacity:0;transform:translateY(-16px)}}
+.st-chip.turn{color:var(--dim);padding:.22rem .55rem;}
+.st-chip.turn.on{color:#2a1c00;font-weight:700;border-color:transparent;background:linear-gradient(90deg,var(--gold2),#ffb44d);box-shadow:0 2px 10px rgba(255,170,60,.4);}
+@media (hover:hover) and (pointer:fine){.st-chip.turn.on:hover{color:#2a1c00;background:linear-gradient(90deg,#ffe3b0,#ffc266);transform:translateY(-1px) scale(1.05);}}
+.st-chip.turn.off{opacity:.45;cursor:not-allowed;}
+.st-chip.turn.warn{animation:warnPulse 1.5s ease-in-out infinite;}
+@keyframes warnPulse{0%,100%{box-shadow:0 2px 10px rgba(255,170,60,.4)}50%{box-shadow:0 0 0 3px rgba(255,138,107,.55),0 2px 14px rgba(255,138,107,.5)}}
+.seat.active{border-color:var(--c1);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 25%,#101a19),rgba(11,17,17,.92));
+  box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 2px color-mix(in srgb,var(--c1) 80%,transparent),inset 0 0 30px color-mix(in srgb,var(--c) 14%,transparent);}
+.seat.active::before{content:"";position:absolute;inset:-3px;border-radius:19px;pointer-events:none;box-shadow:0 0 30px 4px color-mix(in srgb,var(--c) 60%,transparent);animation:actGlow 3.4s ease-in-out infinite;}
+@keyframes actGlow{0%,100%{opacity:.4}50%{opacity:1}}
+.st-act{position:absolute;left:50%;top:0;translate:-50% -64%;display:none;align-items:center;padding:.26rem 1rem .3rem;border-radius:99px;font:700 .74rem/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:#2a1c00;
+  background:linear-gradient(90deg,var(--gold2),#ffb44d);box-shadow:0 4px 14px rgba(255,170,60,.45);z-index:5;pointer-events:none;white-space:nowrap;}
+.seat.active .st-act{display:flex;animation:vsPop 540ms var(--over) both;}
+.st-act .rays{position:absolute;left:50%;bottom:100%;width:7.4rem;height:1.5rem;translate:-50% .1rem;
+  background:repeating-conic-gradient(from -64deg at 50% 100%,var(--gold2) 0 2.4deg,transparent 2.4deg 8deg);-webkit-mask-image:linear-gradient(0deg,#000 8%,transparent 92%);mask-image:linear-gradient(0deg,#000 8%,transparent 92%);
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);animation:raysP 2.6s ease-in-out infinite;}
+@keyframes raysP{0%,100%{opacity:.55}50%{opacity:1}}
+.st-doors{position:absolute;inset:-1px;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:8;}
+.st-doors i{position:absolute;top:0;bottom:0;display:block;width:50.5%;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 34%,#0c1413),#060a0a);}
+.st-doors i:first-child{left:0;border-right:2px solid var(--c1);box-shadow:inset -16px 0 28px -14px var(--c1);}
+.st-doors i:last-child{right:0;border-left:2px solid var(--c1);box-shadow:inset 16px 0 28px -14px var(--c1);}
+/* la plaque du héros rétrécit avant de recouvrir le nombre de PV et les boutons */
+.nh-plate{flex:1 1 0;min-width:0;overflow:hidden;}
+.nh-plate img{max-width:min(10rem,100%);object-fit:contain;object-position:left center;}
+.nh-name,.nh-reset,.nh-num{flex:none;}
+.st-head .st-chip{letter-spacing:.07em;padding-inline:.5rem;}
+.nhealth{container-type:inline-size;}
+@container (max-width:300px){ .nh-top>.nh-name{display:none;} }
+/* panneau étroit (téléphone, 4 à 6 joueurs) : tout reste sur une ligne sous la barre de vie */
+.st-main{container-type:inline-size;}
+@container (max-width:340px){
+  .st-main .st-portrait{width:4.4rem;}
+  .st-main{gap:.6rem;}
+  .st-res{gap:.35rem .4rem;flex-wrap:nowrap;}
+  .hand-wrap{flex:1 1 6.2rem;gap:.25rem;}
+  .hand{height:4.1rem;}
+  .cp-wrap{gap:.2rem;}
+  .cp-ic{height:3.4rem;}
+  .cp-n .v{font-size:1.5rem;} .cp-n .v.w{font-size:1.2rem;}
+  .rb{width:1.5rem;height:1.5rem;}
+}
 
 /* ---------- barre de vie (repris de Naraxus, teinte par héros) ---------- */
 .nhealth{position:relative;--hit:rgba(255,255,255,.4);}
@@ -654,6 +754,13 @@ HEROES.forEach(h=>{ HB[h.id]=h; });
 const TIDS=Object.keys(TK);
 const SET_ORDER=['Season One','Season Two','Marvel','X-Men','Vanguard','Outcasts','Santa v Krampus','Hors série'];
 const DEF_HEROES=['paladin','wolverine','thor','storm','seraph','huntress'].map(id=>HB[id]?id:HEROES[0].id);
+/* ressources de chaque joueur : CP (0 à 15) et cartes en main (pas de limite sauf 6 en fin de tour ; 20 au plus pour éviter les bugs) */
+const CP0=2, CP_MAX=15, CARDS0=4, CARDS_MAX=20, HAND_END=6;
+/* héros « vide » : l'emplacement reste libre tant que personne n'a choisi de champion (après une nouvelle partie) */
+const EMPTY='-';
+const EMPTYH={id:EMPTY,name:'',bio:'',set:'',rules:[],bd:[],tokens:[],tags:[],faces:[],ph:null,weapon:null,plate:null,col:null,empty:true,
+  icon:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="16" fill="none" stroke="#9a9486" stroke-width="3.5" stroke-dasharray="8 7" opacity=".75"/><path d="M50 34v32M34 50h32" stroke="#9a9486" stroke-width="5" stroke-linecap="round" opacity=".85"/></svg>')};
+const numOr=(v,d)=>{ v=+v; return isFinite(v)?Math.round(v):d; };
 const SEAT_COL=['#e8c65a','#5fd0c4','#c58bf0','#f08a6b','#8fcfa5','#7fb6ff'];
 const TEAM_COL=['#e8c65a','#5fd0c4','#c58bf0'];
 const TEAM_NAME=['Équipe A','Équipe B','Équipe C'];
@@ -761,7 +868,7 @@ const U=[
  ['{b} remis à {hp}/{mx}',null,'{b} reset to {hp}/{mx}'],['{b} : PV max {mx}',null,'{b}: max HP {mx}'],
  [' sur {p} ({n})',null,' on {p} ({n})'],['Stack Limit de ',"Limite d'empilement de ",'Stack Limit of '],[' sur {p} : {v}',null,' on {p}: {v}'],
  ['limite imprimée',null,'printed limit'],['jetons retirés sur {p} ({n})',null,'tokens removed from {p} ({n})'],['{p} joue ',null,'{p} plays '],
- ['nouvelle partie : PV et jetons remis à zéro',null,'new game: HP and tokens reset to zero'],['réglage',null,'setting'],['{w} · modification',null,'{w} · change'],
+ ['nouvelle partie : champions retirés, PV, jetons, CP et cartes remis au départ','nouvelle partie : champions retirés, PV, jetons, PC et cartes remis au départ','new game: heroes cleared; HP, tokens, CP and cards back to the start'],['réglage',null,'setting'],['{w} · modification',null,'{w} · change'],
  ['remis à {hp}/{mx}',null,'reset to {hp}/{mx}'],['Aucun changement pour l’instant',null,'No change yet'],
  ['{n} joueurs',null,'{n} players'],['mode équipes',null,'team mode'],['chacun pour soi',null,'free-for-all'],['{n} équipes',null,'{n} teams'],
  ['barres individuelles',null,'individual bars'],['barre commune par équipe',null,'shared bar per team'],['PV de départ : {n}',null,'Starting HP: {n}'],
@@ -776,7 +883,22 @@ const U=[
  ['Tirer au sort tous les héros',null,'Randomize all heroes'],['Jouer en ligne avec les autres onglets',null,'Play online with the other tabs'],
  ['CODE',null,'CODE'],['Code de la salle',null,'Room code'],['Rejoindre',null,'Join'],['Créer une salle',null,'Create a room'],
  ['Crée une salle puis donne le code à tes adversaires : ils ouvrent cette page, tapent le code et rejoignent. Il faut être connecté à claude.ai dans la même organisation. Sans salle, la page fonctionne en local sur cet écran.',null,'Create a room, then give the code to your opponents: they open this page, type the code and join. You must be signed in to claude.ai in the same organization. Without a room, the page works locally on this screen.'],
- ['Ton pseudo',null,'Your nickname'],['Mon siège',null,'My seat'],['Nouvelle partie (PV et jetons à zéro)',null,'New game (HP and tokens to zero)'],['Nouvelle partie',null,'New game'],
+ ['Perdre 1 PV',null,'Lose 1 HP'],['Gagner 1 PV',null,'Gain 1 HP'],['Maintiens pour répéter.',null,'Hold to repeat.'],['PV au minimum (0)',null,'HP at minimum (0)'],['PV au maximum',null,'HP at maximum'],
+ ['{n} CP','{n} PC','{n} CP'],['Points de combat : de 0 à 15.','Points de combat (PC) : de 0 à 15.','Combat Points: 0 to 15.'],
+ ['Gagner 1 CP','Gagner 1 PC','Gain 1 CP'],['Dépenser 1 CP','Dépenser 1 PC','Spend 1 CP'],['CP au maximum (15)','PC au maximum (15)','CP at maximum (15)'],['Plus de CP à dépenser','Plus de PC à dépenser','No CP left to spend'],
+ ['{n} carte en main',null,'{n} card in hand'],['{n} cartes en main',null,'{n} cards in hand'],['Aucune carte en main',null,'No cards in hand'],['Aucune carte',null,'No cards'],
+ ['Pas de limite en main. En fin de tour : 6 cartes maximum.',null,'No hand limit. At the end of the turn: 6 cards maximum.'],
+ ['Piocher une carte',null,'Draw a card'],['Défausser une carte',null,'Discard a card'],['Main pleine : 20 cartes maximum',null,'Hand full: 20 cards maximum'],['Aucune carte à défausser',null,'No card to discard'],
+ ['Ajoute une carte en main. Maintiens pour répéter.',null,'Adds a card to the hand. Hold to repeat.'],['Retire une carte de la main. Maintiens pour répéter.',null,'Removes a card from the hand. Hold to repeat.'],
+ ['Joueur actif',null,'Active player'],['Fin →',null,'End →'],['Début ▶',null,'Start ▶'],['Fin de tour',null,'End turn'],['Prendre la main',null,'Take the turn'],
+ ['Passe la main au joueur suivant.',null,'Passes the turn to the next player.'],['Ce joueur devient le joueur actif.',null,'This player becomes the active player.'],
+ ['Seul {p} peut terminer son tour.',null,'Only {p} can end their turn.'],['Seul {p} peut prendre la main.',null,'Only {p} can take the turn.'],['Personne d’autre n’est en jeu',null,'Nobody else is still in the game'],
+ ['Défausse {n} carte avant de finir le tour (6 en main maximum).',null,'Discard {n} card before ending the turn (6 in hand maximum).'],['Défausse {n} cartes avant de finir le tour (6 en main maximum).',null,'Discard {n} cards before ending the turn (6 in hand maximum).'],
+ ['Choisir un héros',null,'Choose a hero'],
+ ['{p} : {n} CP','{p} : {n} PC','{p}: {n} CP'],['{p} : {n} carte en main',null,'{p}: {n} card in hand'],['{p} : {n} cartes en main',null,'{p}: {n} cards in hand'],
+ ['{a} termine son tour, {b} joue',null,'{a} ends their turn, {b} plays'],['{b} prend la main',null,'{b} takes the turn'],
+ ['Ton pseudo',null,'Your nickname'],['Mon siège',null,'My seat'],['Nouvelle partie (champions retirés, tout à zéro)',null,'New game (heroes cleared, everything to zero)'],
+ ['Retire les champions (les emplacements restent vides) et remet PV, jetons, CP et cartes au départ : 2 CP et 4 cartes. Les noms, les équipes et les réglages ne changent pas.','Retire les champions (les emplacements restent vides) et remet PV, jetons, PC et cartes au départ : 2 PC et 4 cartes. Les noms, les équipes et les réglages ne changent pas.','Clears the heroes (the slots stay empty) and puts HP, tokens, CP and cards back to the start: 2 CP and 4 cards. Names, teams and settings stay as they are.'],['Nouvelle partie',null,'New game'],
  /* salle en ligne */
  ['La salle n’est pas disponible depuis ce lien. Ouvre la page en étant connecté à claude.ai dans la même organisation.',null,'The room is not available from this link. Open the page while signed in to claude.ai in the same organization.'],
  ['Hors ligne. La partie reste sur cet écran.',null,'Offline. The game stays on this screen.'],['Connexion à la salle {c}…',null,'Connecting to room {c}…'],
@@ -888,6 +1010,20 @@ const pad2=n=>(n<10?'0':'')+n;
 const hhmm=ts=>{ const d=new Date(ts); return pad2(d.getHours())+':'+pad2(d.getMinutes()); };
 const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function retrigger(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+/* infobulle au survol (et au focus) : titre + explication, déjà traduits par l'appelant */
+function tip(el,title,desc){ el.dataset.tipt=title||''; if(desc) el.dataset.tipd=desc; else delete el.dataset.tipd; el.setAttribute('aria-label',title||''); }
+/* bouton + / − : un pas à l'appui, puis répétition de plus en plus rapide en maintenant ; s'arrête à la butée */
+function holdStep(btn,fn){
+  let t=0;
+  const stop=()=>{ clearTimeout(t); t=0; };
+  btn.addEventListener('pointerdown',e=>{
+    if(e.button>0) return; stop();
+    if(fn()===false) return;
+    let gap=190; t=setTimeout(function again(){ if(fn()===false){ t=0; return; } gap=Math.max(75,gap*.88); t=setTimeout(again,gap); },430);
+  });
+  ['pointerup','pointercancel','pointerleave','blur'].forEach(ev=>btn.addEventListener(ev,stop));
+  btn.addEventListener('click',e=>{ if(e.detail===0) fn(); });
+}
 function cap1(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1); }
 
 /* ================= couleurs : une palette par héros, même dégradé que la barre de Naraxus ================= */
@@ -1053,8 +1189,11 @@ const G={
   sharedOpt:()=>Store.get('shared',1)!==0,
   shared:()=>G.mode()==='teams'&&G.sharedOpt(),
   hp0:()=>clamp(Math.round(Store.get('hp0',50))||50,1,99),
-  hero(i){ const v=Store.get('s'+i+'.hero',''); return HB[v]?v:DEF_HEROES[i]; },
-  heroObj:i=>HB[G.hero(i)],
+  hero(i){ const v=Store.get('s'+i+'.hero',''); return v===EMPTY||HB[v]?v:DEF_HEROES[i]; },
+  heroObj:i=>{ const v=G.hero(i); return v===EMPTY?EMPTYH:HB[v]; },
+  cp:i=>clamp(numOr(Store.get('s'+i+'.cp',CP0),CP0),0,CP_MAX),
+  cards:i=>clamp(numOr(Store.get('s'+i+'.cards',CARDS0),CARDS0),0,CARDS_MAX),
+  turn(){ const v=numOr(Store.get('turn',-1),-1); return v>=0&&v<G.n()?v:-1; },
   rawName:i=>String(Store.get('s'+i+'.name','')).slice(0,20),
   name:i=>G.rawName(i)?dn(G.rawName(i)):F('Joueur {n}',{n:i+1}),
   team(i){ const v=Store.get('s'+i+'.team',i%G.nt()); return clamp(Math.round(v)||0,0,G.nt()-1); },
@@ -1080,7 +1219,7 @@ const G={
   barOwners(bk){ return bk[0]==='t'?G.seatsOfTeam(+bk.slice(1)):[+bk.slice(1)]; },
   barLabel(bk){
     if(bk[0]==='t') return teamName(+bk.slice(1))||T('Équipe');
-    const i=+bk.slice(1); return G.name(i)+' ('+(G.heroObj(i)?G.heroObj(i).name:'?')+')';
+    const i=+bk.slice(1), ho=G.heroObj(i); return ho&&ho.name?G.name(i)+' ('+ho.name+')':G.name(i);
   }
 };
 
@@ -1107,6 +1246,20 @@ function tokPrinted(i,tid){
 /* limite en vigueur : valeur modifiée pour ce joueur dans la partie en cours, sinon la limite imprimée */
 function tokLimit(i,tid){ const o=G.limOvr(i,tid); return o>0?o:tokPrinted(i,tid); }
 const tokCap=(i,tid)=>{ const l=tokLimit(i,tid); return l==null?NOLIM:l; };
+
+/* journal : une série rapide de + / − devient une seule ligne quand elle s'arrête (la valeur, elle, change tout de suite pour tout le monde) */
+const LogAcc=(function(){
+  const m=new Map();
+  function flush(key){ const a=m.get(key); if(!a) return; m.delete(key); clearTimeout(a.t); if(a.d) Store.mkLog(Object.assign({},a.f(),{d:a.d})); }
+  function add(key,f,d){ let a=m.get(key); if(!a){ a={d:0,f:f,t:0}; m.set(key,a); } a.d+=d; a.f=f; clearTimeout(a.t); a.t=setTimeout(()=>flush(key),900); }
+  function all(){ [...m.keys()].forEach(flush); }
+  window.addEventListener('pagehide',all); document.addEventListener('visibilitychange',()=>{ if(document.hidden) all(); });
+  return {add,flush,all};
+})();
+const RES={
+  cp:{key:'cp',lo:0,hi:CP_MAX,get:i=>G.cp(i),k:'cp'},
+  cd:{key:'cards',lo:0,hi:CARDS_MAX,get:i=>G.cards(i),k:'cd'}
+};
 
 /* ================= actions : toute modification passe par là (cellule + entrée de journal) ================= */
 const Act={
@@ -1173,7 +1326,7 @@ const Act={
     if(c) Store.mkLog({k:'tc',s:i,n:c});
   },
   setHero(i,id){
-    if(!HB[id]||G.hero(i)===id) return;
+    if(!(HB[id]||id===EMPTY)||G.hero(i)===id) return;
     const was=G.hero(i); Store.batch(()=>{ Store.set('s'+i+'.hero',id); TIDS.forEach(t=>{ if(G.limOvr(i,t)) Store.set('m'+i+'.'+t,0); }); });
     Store.mkLog({k:'hero',s:i,h:id,x:was});
   },
@@ -1181,13 +1334,46 @@ const Act={
   setColor(i,hex){ Store.set('s'+i+'.col',hex||''); },
   setTeam(i,t){ Store.set('s'+i+'.team',t); },
   cfg(key,v,txt){ if(Store.set(key,v)&&txt) Store.mkLog({k:'cfg',x:txt}); },
+  /* + / − : un pas, borné ; renvoie false (et signale la butée) quand on ne peut plus aller plus loin */
+  step(i,what,d){
+    const R=RES[what]; if(!R) return false; const cur=R.get(i), nx=clamp(cur+d,R.lo,R.hi);
+    if(nx===cur){ UI.bound(i,what,d); return false; }
+    Store.set('s'+i+'.'+R.key,nx);
+    LogAcc.add(what+i,()=>({k:R.k,s:i,n:R.get(i)}),nx-cur); return true;
+  },
+  stepHP(bk,d){
+    const mx=G.max(bk), cur=G.hp(bk), v=clamp(cur+d,0,mx+10);
+    if(v===cur){ UI.boundHP(bk,d); return false; }
+    Store.set('b'+bk+'.hp',v);
+    LogAcc.add('hp'+bk,()=>({k:'hp',b:bk,hp:G.hp(bk),mx:G.max(bk)}),v-cur); return true;
+  },
+  /* tour : seul le joueur concerné (ou n'importe qui si son siège n'est tenu par personne d'autre) agit sur son propre tour */
+  canTurn(i){ return ME.seat===i||!Net.seatTaken(i); },
+  nextSeat(from){ const n=G.n(); for(let k=1;k<n;k++){ const c=(from+k)%n; if(G.hp(G.bar(c))>0) return c; } return -1; },
+  setTurn(to,from){ Store.set('turn',to); Store.mkLog({k:'tn',s:to,n:(from==null?-1:from)+1}); },
+  endTurn(i){
+    if(G.turn()!==i) return false;
+    if(!Act.canTurn(i)){ UI.noTurn(i,true); return false; }
+    const over=G.cards(i)-HAND_END; if(over>0){ UI.handOver(i,over); return false; }
+    const to=Act.nextSeat(i); if(to<0){ toast(T('Personne d’autre n’est en jeu'),'warn'); return false; }
+    Act.setTurn(to,i); return true;
+  },
+  takeTurn(i){
+    if(G.turn()===i) return false;
+    if(!Act.canTurn(i)){ UI.noTurn(i,false); return false; }
+    Act.setTurn(i,G.turn()); return true;
+  },
+  /* nouvelle partie : les champions sont retirés (emplacements vides), PV, jetons, CP et cartes reviennent au départ, plus de joueur actif */
   newGame(){
+    LogAcc.all();
     Store.batch(()=>{
       Store.keys().forEach(k=>{
         let m=/^b([st]\d)\.hp$/.exec(k); if(m){ Store.set(k,G.max(m[1])); return; }
         if(/^[km]\d\.[a-z0-9\-]+$/.test(k)) Store.set(k,0);
         else if(/^p\d\.[a-z0-9\-]+$/.test(k)) Store.set(k,'');
       });
+      for(let i=0;i<6;i++){ Store.set('s'+i+'.hero',EMPTY); Store.set('s'+i+'.cp',CP0); Store.set('s'+i+'.cards',CARDS0); }
+      Store.set('turn',-1);
     });
     Store.mkLog({k:'ng'});
   },
@@ -1243,24 +1429,38 @@ function mkBar(bk){
   const plate=h('span',{class:'nh-plate'});
   const reset=h('button',{type:'button',class:'nh-reset',title:'Remettre au maximum','aria-label':'Remettre la barre de vie au maximum',text:'↺'});
   const num=h('span',{class:'nh-num'});
-  const top=h('div',{class:'nh-top'},h('span',{class:'nh-name',text:'Health'}),plate,reset,num);
+  const minus=h('button',{type:'button',class:'rb nh-step','data-r':'hp-',text:'−'}), plus=h('button',{type:'button',class:'rb nh-step','data-r':'hp+',text:'+'});
+  [minus,plus].forEach(b=>b.addEventListener('contextmenu',e=>e.preventDefault()));
+  holdStep(minus,()=>Act.stepHP(bk,-1)); holdStep(plus,()=>Act.stepHP(bk,1));
+  const top=h('div',{class:'nh-top'},h('span',{class:'nh-name',text:'Health'}),plate,reset,num,minus,plus);
   const fill=h('span',{class:'nh-fill'});
   const track=h('button',{type:'button',class:'nh-track','aria-label':'Modifier les points de vie'},fill,h('span',{class:'nh-shine'}),h('span',{class:'nh-hint',text:'Dégâts / Soin'}));
   const root=h('div',{class:'nhealth','data-bar':bk},top,track);
-  const r={bk:bk,root:root,plate:plate,num:num,fill:fill,track:track,reset:reset,prev:null,sig:''};
+  const r={bk:bk,root:root,plate:plate,num:num,fill:fill,track:track,reset:reset,minus:minus,plus:plus,prev:null,sig:'',fl:null};
   reset.addEventListener('click',()=>{ retrigger(reset,'spin'); Act.resetBar(bk); });
   track.addEventListener('click',()=>HP.open(bk));
   barRefs[bk]=r; return r;
 }
 function barFlash(r,d){
   r.root.classList.remove(d<0?'heal':'hit'); retrigger(r.root,d<0?'hit':'heal');
-  const f=h('span',{class:'nh-float '+(d<0?'d':'h'),text:(d<0?'−':'+')+Math.abs(d)}); r.root.append(f); setTimeout(()=>f.remove(),1150);
+  /* une série rapide de + / − additionne ses points dans la même bulle au lieu d'en empiler plusieurs */
+  const now=Date.now(), f=r.fl;
+  if(f&&f.el.isConnected&&now-f.t<650&&(f.d<0)===(d<0)){
+    f.d+=d; f.t=now; f.el.textContent=(f.d<0?'−':'+')+Math.abs(f.d);
+    f.el.style.animation='none'; void f.el.offsetWidth; f.el.style.animation='';
+    clearTimeout(f.rm); f.rm=setTimeout(()=>f.el.remove(),1150); return;
+  }
+  const el=h('span',{class:'nh-float '+(d<0?'d':'h'),text:(d<0?'−':'+')+Math.abs(d)}); r.root.append(el);
+  r.fl={el:el,d:d,t:now,rm:setTimeout(()=>el.remove(),1150)};
 }
 function paintBar(r){
   const bk=r.bk, hp=G.hp(bk), mx=G.max(bk), owners=G.barOwners(bk);
   r.fill.style.width=clamp(hp/mx*100,0,100)+'%';
   r.num.textContent=hp+'/'+mx; r.num.classList.toggle('over',hp>mx);
   r.root.classList.toggle('out',hp<=0);
+  const lo=hp<=0, hi=hp>=mx+10;
+  r.minus.classList.toggle('lim',lo); r.plus.classList.toggle('lim',hi);
+  tip(r.minus,T('Perdre 1 PV'),T(lo?'PV au minimum (0)':'Maintiens pour répéter.')); tip(r.plus,T('Gagner 1 PV'),T(hi?'PV au maximum':'Maintiens pour répéter.'));
   const sig=owners.map(i=>G.hero(i)+G.col(i)).join('|')+bk[0];
   if(sig!==r.sig){
     r.sig=sig;
@@ -1291,14 +1491,27 @@ function mkSeat(i){
   teamBtn.addEventListener('click',()=>Act.setTeam(i,(G.team(i)+1)%G.nt()));
   const meBtn=h('button',{type:'button',class:'st-chip',title:'Je joue ce siège',text:'Moi'});
   meBtn.addEventListener('click',()=>UI.claim(i));
-  el.append(h('div',{class:'st-head'},h('span',{class:'st-badge',text:'J'+(i+1)}),nameIn,teamBtn,meBtn));
+  const turnBtn=h('button',{type:'button',class:'st-chip turn','data-turn':String(i)});
+  turnBtn.addEventListener('click',()=>{ if(G.turn()===i) Act.endTurn(i); else Act.takeTurn(i); });
+  el.append(h('div',{class:'st-head'},h('span',{class:'st-badge',text:'J'+(i+1)}),nameIn,teamBtn,meBtn,turnBtn));
 
   const pImg=h('img',{alt:'',draggable:'false'});
   const portrait=h('button',{type:'button',class:'st-portrait'},pImg,h('span',{class:'sw-hint',text:'Changer'}));
   portrait.addEventListener('click',()=>Lib.open({seat:i,hero:G.hero(i)}));
   const bar=mkBar('s'+i), barSlot=h('div',{class:'st-bar'},bar.root);
   const shared=h('div',{class:'st-shared'});
-  el.append(h('div',{class:'st-main'},portrait,barSlot,shared));
+  /* ressources : main de cartes en éventail et compteur de CP, sous la barre de vie */
+  const mkRb=(id,sym)=>{ const b=h('button',{type:'button',class:'rb','data-r':id,text:sym}); b.addEventListener('contextmenu',e=>e.preventDefault()); return b; };
+  const hPlus=mkRb('cd+','+'), hMinus=mkRb('cd-','−'), cpPlus=mkRb('cp+','+'), cpMinus=mkRb('cp-','−');
+  const hand=h('div',{class:'hand none nt',role:'img',tabindex:'0','data-r':'hand'});
+  const hWrap=h('div',{class:'hand-wrap'},hand,h('div',{class:'hand-btns'},hPlus,hMinus));
+  const cpN=h('span',{class:'cp-n'}), cpIc=h('div',{class:'cp-ic',role:'img',tabindex:'0','data-r':'cp'},cpN);
+  const cpWrap=h('div',{class:'cp-wrap'},cpMinus,cpIc,cpPlus);
+  holdStep(hPlus,()=>Act.step(i,'cd',1)); holdStep(hMinus,()=>Act.step(i,'cd',-1));
+  holdStep(cpPlus,()=>Act.step(i,'cp',1)); holdStep(cpMinus,()=>Act.step(i,'cp',-1));
+  el.append(h('div',{class:'st-main'},portrait,h('div',{class:'st-col'},barSlot,shared,h('div',{class:'st-res'},hWrap,cpWrap))));
+  const doors=h('div',{class:'st-doors','aria-hidden':'true',hidden:true},h('i'),h('i'));
+  const actTag=h('div',{class:'st-act','aria-hidden':'true'},h('span',{class:'rays'}),h('span',{text:'Joueur actif'}));
 
   const boardBtn=h('button',{type:'button',class:'btn sm','aria-pressed':'false',text:'Board'});
   boardBtn.addEventListener('click',()=>UI.toggleBoard(i));
@@ -1405,7 +1618,10 @@ function mkSeat(i){
   el.append(bWrap);
 
   const r={el,nameIn,teamBtn,meBtn,portrait,pImg,bar,barSlot,shared,boardBtn,heroBtn,tkCount,clearBtn,zone,empty,groups:{},order:[],hero:'',heroName:'',boardLabel:'',
-    bWrap,bTabs,bImg,bBox,bTok,bNone,bHint,zoom,bts:new Map(),bSrc:'',swWrap,swRow,colBtn};
+    bWrap,bTabs,bImg,bBox,bTok,bNone,bHint,zoom,bts:new Map(),bSrc:'',swWrap,swRow,colBtn,
+    turnBtn,doors,actTag,hand,hWrap,hPlus,hMinus,cpPlus,cpMinus,cpIc,cpN,hCards:[],hInit:false,hNT:true,cpV:null,wasAct:null};
+  el.append(doors,actTag);
+  if(window.ResizeObserver) new ResizeObserver(()=>handLayout(r)).observe(hand);
   seatRefs[i]=r; return r;
 }
 
@@ -1488,6 +1704,86 @@ function paintBoardTokens(i){
   });
 }
 
+/* ----- CP et main de cartes ----- */
+/* nouveau chiffre : monte (petit → dépasse → se pose) ou descend (grand → rétrécit → dépasse → se pose) ; l'ancien s'efface */
+function flipNum(box,val,dir){
+  const old=box.lastElementChild, nw=h('span',{class:'v'+(val>9?' w':'')+(dir>0?' up':dir<0?' dn':''),text:String(val)});
+  box.append(nw);
+  if(old){ old.className='v gone'+(dir<0?' dn':''); setTimeout(()=>old.remove(),260); }
+}
+/* éventail : la carte de droite est la plus haute, celle de gauche la plus basse ; elles se chevauchent comme tenues en main */
+function handLayout(r){
+  const n=r.hCards.length, W=r.hand.clientWidth, H=r.hand.clientHeight; if(!W||!H) return;
+  const ch=Math.min(H*.76,74), cw=ch*5/7, pad=9;
+  r.hand.style.setProperty('--cw',cw.toFixed(1)+'px');
+  const avail=Math.max(0,W-cw-pad*2), step=n>1?Math.min(cw*.48,avail/(n-1)):0;
+  const rise=n>1?Math.min(H*.2,(n-1)*3.6):0, spread=n>1?Math.min(24,(n-1)*4.4):0;
+  r.hCards.forEach((c,k)=>{
+    const u=n>1?k/(n-1):.5;
+    c.style.setProperty('--x',((k-(n-1)/2)*step).toFixed(1)+'px');
+    c.style.setProperty('--y',(-(u-.5)*rise-rise*.5).toFixed(1)+'px');
+    c.style.setProperty('--r',((u-.5)*spread).toFixed(1)+'deg');
+    c.style.setProperty('--z',String(k+1));
+  });
+  if(r.hNT){ r.hNT=false; requestAnimationFrame(()=>requestAnimationFrame(()=>r.hand.classList.remove('nt'))); }
+}
+function syncHand(r,cd){
+  const first=!r.hInit, cur=r.hCards.length; r.hInit=true;
+  if(cd>cur){
+    const W=r.hand.clientWidth||160;
+    for(let k=cur;k<cd;k++){
+      const c=h('i',{class:'hcard'+(first?'':' pre')});
+      c.style.setProperty('--x0',(W/2+34)+'px');
+      if(!first&&cd-cur>1) c.style.transitionDelay=(Math.min(k-cur,8)*55)+'ms';
+      r.hand.append(c); r.hCards.push(c);
+    }
+    if(!first){ void r.hand.offsetWidth; r.hCards.slice(cur).forEach(c=>c.classList.remove('pre')); }
+  }else if(cd<cur){
+    for(let k=cur-1;k>=cd;k--){ const c=r.hCards.pop(); c.classList.add('out'); setTimeout(()=>c.remove(),460); }
+  }
+  handLayout(r);
+}
+function paintRes(i){
+  const r=seatRefs[i]; if(!r) return;
+  const cp=G.cp(i), cd=G.cards(i), turn=G.turn(), act=turn===i, can=Act.canTurn(i), over=Math.max(0,cd-HAND_END);
+  /* CP */
+  if(r.cpV!==cp){
+    const dir=r.cpV==null?0:(cp>r.cpV?1:-1); r.cpV=cp; flipNum(r.cpN,cp,dir);
+    if(dir){ r.cpIc.classList.remove('up','dn'); retrigger(r.cpIc,dir>0?'up':'dn'); }
+  }
+  r.cpPlus.classList.toggle('lim',cp>=CP_MAX); r.cpMinus.classList.toggle('lim',cp<=0);
+  tip(r.cpIc,F('{n} CP',{n:cp}),T('Points de combat : de 0 à 15.'));
+  tip(r.cpPlus,T('Gagner 1 CP'),T(cp>=CP_MAX?'CP au maximum (15)':'Maintiens pour répéter.'));
+  tip(r.cpMinus,T('Dépenser 1 CP'),T(cp<=0?'Plus de CP à dépenser':'Maintiens pour répéter.'));
+  /* cartes en main */
+  syncHand(r,cd);
+  r.hand.classList.toggle('none',cd===0); r.hand.dataset.empty=T('Aucune carte');
+  r.hCards.forEach((c,k)=>c.classList.toggle('over',act&&k>=HAND_END));
+  r.hand.classList.toggle('over',act&&over>0);
+  r.hPlus.classList.toggle('lim',cd>=CARDS_MAX); r.hMinus.classList.toggle('lim',cd<=0);
+  tip(r.hand,cd?F(cd>1?'{n} cartes en main':'{n} carte en main',{n:cd}):T('Aucune carte en main'),T('Pas de limite en main. En fin de tour : 6 cartes maximum.'));
+  tip(r.hPlus,T('Piocher une carte'),T(cd>=CARDS_MAX?'Main pleine : 20 cartes maximum':'Ajoute une carte en main. Maintiens pour répéter.'));
+  tip(r.hMinus,T('Défausser une carte'),T(cd<=0?'Aucune carte à défausser':'Retire une carte de la main. Maintiens pour répéter.'));
+  /* tour */
+  const was=r.wasAct; r.wasAct=act;
+  r.el.classList.toggle('active',act);
+  r.turnBtn.classList.toggle('on',act); r.turnBtn.classList.toggle('off',!can); r.turnBtn.classList.toggle('warn',act&&over>0);
+  const tx=act?T('Fin →'):turn<0?T('Début ▶'):'▶'; if(r.turnBtn.textContent!==tx) r.turnBtn.textContent=tx;
+  if(act) tip(r.turnBtn,T('Fin de tour'),over>0?F(over>1?'Défausse {n} cartes avant de finir le tour (6 en main maximum).':'Défausse {n} carte avant de finir le tour (6 en main maximum).',{n:over}):can?T('Passe la main au joueur suivant.'):F('Seul {p} peut terminer son tour.',{p:G.name(i)}));
+  else tip(r.turnBtn,T('Prendre la main'),can?T('Ce joueur devient le joueur actif.'):F('Seul {p} peut prendre la main.',{p:G.name(i)}));
+  if(was===false&&act) turnIn(r);
+}
+/* le cadre devient actif : il grossit depuis petit, dépasse et se pose ; un masque en double porte coulissante s'ouvre dessus */
+function turnIn(r){
+  if(reduceMotion()||!r.el.animate) return;
+  const d=r.doors; d.hidden=false;
+  const o={duration:900,delay:130,easing:'cubic-bezier(.7,0,.25,1)',fill:'both'};
+  d.children[0].animate([{transform:'translateX(0)'},{transform:'translateX(-101%)'}],o);
+  const a=d.children[1].animate([{transform:'translateX(0)'},{transform:'translateX(101%)'}],o);
+  a.finished.then(()=>{ d.hidden=true; },()=>{ d.hidden=true; });
+  r.el.animate([{scale:.88},{scale:1.045,offset:.58},{scale:.99,offset:.8},{scale:1}],{duration:1000,easing:'cubic-bezier(.3,.7,.3,1)'});
+}
+
 function paintSeat(i){
   const r=seatRefs[i]; if(!r) return;
   const vis=i<G.n(); r.el.hidden=!vis; if(!vis) return;
@@ -1501,13 +1797,13 @@ function paintSeat(i){
     const first=!r.hero; r.hero=ho.id; r.heroName=ho.name;
     if(first||reduceMotion()){ r.pImg.src=ho.icon; r.pImg.alt=ho.name; }
     else { r.pImg.classList.add('swp'); setTimeout(()=>{ r.pImg.src=ho.icon; r.pImg.alt=ho.name; r.pImg.classList.remove('swp'); },200); }
-    r.portrait.title=F('Héros : {n} (changer)',{n:ho.name}); r.bSrc=''; r.tabSig='';
+    r.portrait.title=ho.empty?T('Choisir un héros'):F('Héros : {n} (changer)',{n:ho.name}); r.portrait.classList.toggle('empty',!!ho.empty); r.bSrc=''; r.tabSig='';
   }
   const shared=G.shared(); r.barSlot.hidden=shared; r.shared.hidden=!shared;
   if(shared) r.shared.textContent=F('Les PV sont ceux de l’{t} ↑',{t:teamName(tj).toLowerCase()});
   else paintBar(r.bar);
   r.swRow.querySelectorAll('.sw').forEach(b=>{ const c=b.dataset.c||''; b.setAttribute('aria-pressed',String(c?G.colOvr(i).toLowerCase()===c:!G.colOvr(i))); });
-  paintTokens(i); paintBoard(i);
+  paintTokens(i); paintBoard(i); paintRes(i);
   const bk=G.bar(i), dead=G.hp(bk)<=0;
   r.el.classList.toggle('ko',dead);
 }
@@ -1525,7 +1821,7 @@ function paintTeam(j){
   const r=teamRefs[j]; if(!r) return;
   r.el.style.setProperty('--tc',G.teamCol(j));
   const owners=G.seatsOfTeam(j);
-  r.mem.textContent=''; owners.forEach(i=>{ const ho=G.heroObj(i); r.mem.append(h('img',{src:ho.icon,alt:ho.name,title:G.name(i)+' — '+ho.name})); });
+  r.mem.textContent=''; owners.forEach(i=>{ const ho=G.heroObj(i); if(ho.empty) return; r.mem.append(h('img',{src:ho.icon,alt:ho.name,title:G.name(i)+' — '+ho.name})); });
   r.bar.root.hidden=!G.shared();
   if(G.shared()) paintBar(r.bar);
 }
@@ -1585,6 +1881,21 @@ function schedule(keys){
 }
 
 const UI={
+  /* butée atteinte (CP à 15 ou 0, cartes à 20 ou 0) : la zone secoue un peu et une petite bulle donne la limite */
+  bound(i,what,d){
+    const r=seatRefs[i]; if(!r) return; const R=RES[what], box=what==='cp'?r.cpIc:r.hand, host=box.parentNode;
+    retrigger(box,'bump'); const old=host.querySelector('.res-float'); if(old) old.remove();
+    const f=h('span',{class:'res-float',text:(d>0?'max ':'min ')+(d>0?R.hi:R.lo)}); host.append(f); setTimeout(()=>f.remove(),950);
+  },
+  boundHP(bk,d){ const r=barRefs[bk]; if(r) retrigger(d>0?r.plus:r.minus,'bump'); },
+  noTurn(i,end){
+    const r=seatRefs[i]; if(r) retrigger(r.turnBtn,'bump');
+    toast(F(end?'Seul {p} peut terminer son tour.':'Seul {p} peut prendre la main.',{p:G.name(i)}),'warn');
+  },
+  handOver(i,n){
+    const r=seatRefs[i]; if(r){ retrigger(r.turnBtn,'bump'); retrigger(r.hand,'bump'); }
+    toast(F(n>1?'Défausse {n} cartes avant de finir le tour (6 en main maximum).':'Défausse {n} carte avant de finir le tour (6 en main maximum).',{n:n}),'warn');
+  },
   limit(i,tid,cur,cap){
     toast(F('Stack Limit : {t} {c}/{m} sur {p}. Clique sur la pastille pour la changer.',{t:TK[tid].name,c:cur,m:cap,p:G.name(i)}),'warn');
     const g=seatRefs[i]&&seatRefs[i].groups[tid]; if(g) retrigger(g,'nope');
@@ -1955,7 +2266,7 @@ const Tray=(function(){
     const none=h('button',{type:'button',class:'tg','aria-pressed':String(target<0),title:'Consulter sans rien appliquer',style:'--tgc:#d8c26a'},h('span',{text:'Aucun'}));
     none.addEventListener('click',()=>setTarget(-1)); tgEl.append(none);
     for(let i=0;i<n;i++){
-      const ho=G.heroObj(i), b=h('button',{type:'button',class:'tg','aria-pressed':String(target===i),title:G.name(i)+' — '+ho.name,style:'--tgc:'+G.col(i)},h('img',{src:ho.icon,alt:''}),h('span',{text:jn(i)}));
+      const ho=G.heroObj(i), b=h('button',{type:'button',class:'tg','aria-pressed':String(target===i),title:G.name(i)+(ho.name?' — '+ho.name:''),style:'--tgc:'+G.col(i)},h('img',{src:ho.icon,alt:''}),h('span',{text:jn(i)}));
       b.addEventListener('click',()=>setTarget(i)); tgEl.append(b);
     }
   }
@@ -2170,7 +2481,7 @@ const Lib=(function(){
     title.textContent=ctx.seat>=0?F('Héros de {n}',{n:G.name(ctx.seat)}):T('Héros');
     if(o&&o.hero&&filt!=='all'&&HB[o.hero]&&HB[o.hero].set!==filt){ filt='all'; $$('.pill',chips).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k==='all'))); }
     search.value=''; applyFilter(); usedBadges(); lcard.classList.remove('showdet');
-    Ov.open(ov); select((o&&o.hero)||cur||list[0].id);
+    Ov.open(ov); select((o&&o.hero&&HB[o.hero]?o.hero:null)||cur||list[0].id);
     setTimeout(()=>{ const c=cards[cur]; if(c) c.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'}); },320);
   }
   function relang(){
@@ -2202,7 +2513,10 @@ const Journal=(function(){
       li.append(h('img',{src:TK[e.t].icon,alt:''}),h('span',null,who,T('Stack Limit de '),h('em',{text:TK[e.t].name}),F(' sur {p} : {v}',{p:G.name(e.s||0),v:e.n?e.n:T('limite imprimée')})));
     }else if(e.k==='tc') li.append(h('span',null,who,F('jetons retirés sur {p} ({n})',{p:G.name(e.s||0),n:e.n||0})));
     else if(e.k==='hero'&&HB[e.h]) li.append(h('img',{src:HB[e.h].icon,alt:'',style:'border-radius:50%;object-fit:cover'}),h('span',null,who,F('{p} joue ',{p:G.name(e.s||0)}),h('em',{text:HB[e.h].name})));
-    else if(e.k==='ng') li.append(h('span',null,who,T('nouvelle partie : PV et jetons remis à zéro')));
+    else if(e.k==='ng') li.append(h('span',null,who,T('nouvelle partie : champions retirés, PV, jetons, CP et cartes remis au départ')));
+    else if(e.k==='cp') li.append(h('b',{class:e.d<0?'d':'h',text:(e.d<0?'−':'+')+Math.abs(e.d||0)}),h('span',null,who,F('{p} : {n} CP',{p:G.name(e.s||0),n:e.n||0})));
+    else if(e.k==='cd') li.append(h('b',{class:e.d<0?'d':'h',text:(e.d<0?'−':'+')+Math.abs(e.d||0)}),h('span',null,who,F(e.n>1?'{p} : {n} cartes en main':'{p} : {n} carte en main',{p:G.name(e.s||0),n:e.n||0})));
+    else if(e.k==='tn') li.append(h('b',{text:'▶'}),h('span',null,who,e.n>0?F('{a} termine son tour, {b} joue',{a:G.name(e.n-1),b:G.name(e.s||0)}):F('{b} prend la main',{b:G.name(e.s||0)})));
     else if(e.k==='cfg') li.append(h('span',null,who,cfgTxt(e.x)));
     else li.append(h('span',{text:F('{w} · modification',{w:dn(e.w)})}));
     li.append(h('span',{class:'t',text:hhmm(e.ts)})); return li;
@@ -2317,12 +2631,13 @@ const Game=(function(){
   R.me=h('div',{class:'row',style:'margin-top:.6rem'}); s.append(R.me);
   /* danger */
   s=sec('Partie');
-  R.ng=h('button',{type:'button',class:'btn danger',text:'Nouvelle partie (PV et jetons à zéro)'});
+  R.ng=h('button',{type:'button',class:'btn danger',text:'Nouvelle partie (champions retirés, tout à zéro)'});
   R.ng.addEventListener('click',()=>{
-    if(!R.ng.classList.contains('armed')){ R.ng.classList.add('armed'); R.ng.textContent=T('Confirmer ?'); clearTimeout(R.ng._t); R.ng._t=setTimeout(()=>{ R.ng.classList.remove('armed'); R.ng.textContent=T('Nouvelle partie (PV et jetons à zéro)'); },2800); return; }
-    clearTimeout(R.ng._t); R.ng.classList.remove('armed'); R.ng.textContent=T('Nouvelle partie (PV et jetons à zéro)'); Act.newGame(); toast(T('Nouvelle partie'),'good');
+    if(!R.ng.classList.contains('armed')){ R.ng.classList.add('armed'); R.ng.textContent=T('Confirmer ?'); clearTimeout(R.ng._t); R.ng._t=setTimeout(()=>{ R.ng.classList.remove('armed'); R.ng.textContent=T('Nouvelle partie (champions retirés, tout à zéro)'); },2800); return; }
+    clearTimeout(R.ng._t); R.ng.classList.remove('armed'); R.ng.textContent=T('Nouvelle partie (champions retirés, tout à zéro)'); Act.newGame(); toast(T('Nouvelle partie'),'good');
   });
   s.append(R.ng);
+  s.append(h('p',{class:'note',text:'Retire les champions (les emplacements restent vides) et remet PV, jetons, CP et cartes au départ : 2 CP et 4 cartes. Les noms, les équipes et les réglages ne changent pas.'}));
 
   function refresh(){
     if(ov.hidden) return;
@@ -2475,7 +2790,7 @@ const Net=(function(){
     others=ch.peers.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.r===code);
     if(Date.now()-joinedAt>2500) ch.joined.forEach(p=>{ if(!p.isMe&&p.presence&&p.presence.r===code&&p.presence.n) toast(F('{n} a rejoint la salle',{n:dn(String(p.presence.n).slice(0,20))}),'good'); });
     if(HOSTED&&!gotSnap&&ch.joined.some(p=>!p.isMe&&p.presence&&p.presence.r===code)) send('sync',{r:code,t:'hello',h:rid(5),p:ME.peer});
-    Cur.update(others); paintStatus();
+    Cur.update(others); paintStatus(); schedule(['turn']);
   }; }
   function onConn(tok){ return c=>{
     if(tok!==session) return; const was=conn; conn=!!c; status=conn?'on':'connecting'; paintStatus();
@@ -2537,7 +2852,7 @@ const Net=(function(){
     getApi().then(a=>{ if(!a) status='unavailable'; paintStatus(); });
     if(want) start(); else paintStatus();
   }
-  return {boot,enable:(c,seed)=>guarded(c,seed),disable,create,identity,presence,paintStatus,statusText,code:()=>code,wanted:()=>want,live:()=>!!room&&conn};
+  return {boot,enable:(c,seed)=>guarded(c,seed),disable,create,identity,presence,paintStatus,statusText,code:()=>code,wanted:()=>want,live:()=>!!room&&conn,seatTaken:i=>others.some(p=>p.presence&&p.presence.s===i)};
 })();
 
 /* ================= ma souris, partagée avec les autres joueurs ================= */
