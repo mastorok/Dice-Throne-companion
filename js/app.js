@@ -4956,7 +4956,12 @@ document.getElementById('dtapdfe').addEventListener('click',()=>dtaExport(true))
 document.getElementById('dtasave').addEventListener('click',dtaOpenSave);
 document.getElementById('dsvclose').addEventListener('click',dtaCloseSave);
 document.getElementById('dsave').addEventListener('click',e=>{ if(e.target.id==='dsave') dtaCloseSave(); });
-document.getElementById('dsvdl').addEventListener('click',()=>dtaGive('dta-sheet-'+new Date().toISOString().slice(0,10)+'.json',dtaExportJSON(),'dsvmsg'));
+/* nom du fichier de sauvegarde : le nom de l'équipe s'il y en a un (une sauvegarde ultérieure du même équipage garde le même nom et remplace la précédente), sinon la date */
+function dtaSaveName(){
+  const slug=String(dtaS.team||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'');
+  return 'dta-sheet-'+(slug||new Date().toISOString().slice(0,10))+'.json';
+}
+document.getElementById('dsvdl').addEventListener('click',()=>dtaGive(dtaSaveName(),dtaExportJSON(),'dsvmsg'));
 document.getElementById('dsvcopy').addEventListener('click',async()=>{
   const ta=document.getElementById('dsvout'); ta.value=dtaExportJSON();
   try{ await navigator.clipboard.writeText(ta.value); dtaMsg('dsvmsg',dtaT('sv:copied'),'ok'); }
